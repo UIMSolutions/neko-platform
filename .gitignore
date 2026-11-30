@@ -87,3 +87,10 @@ build/platform-open
 build/platform-secret
 .yamlink/
 .yamlink/health-snapshots.ndjson
+.yamlink/health-snapshots.ndjson
+build/neko-platform-test-open
+build/platform-open
+build/neko-platform-test-open
+build/platform-open
+build/neko-platform-test-open
+build/platform-open

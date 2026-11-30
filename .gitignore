@@ -96,3 +96,14 @@ build/neko-platform-test-open
 build/platform-open
 .yamlink/health-snapshots.ndjson
 .vscode/settings.json
+<<<<<<< HEAD
+=======
+.yamlink/health-snapshots.ndjson
+build/neko-platform-test-open
+build/platform-open
+.yamlink/health-snapshots.ndjson
+build/neko-platform-test-open
+build/platform-open
+build/neko-platform-test-open
+build/platform-open
+>>>>>>> 06fdca8 (chore: Update .gitignore and health snapshots; add copyright notice to package.d)

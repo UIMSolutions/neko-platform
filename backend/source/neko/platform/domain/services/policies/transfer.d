@@ -4,7 +4,7 @@
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
 /// Pure domain services: the security-domain rules of the platform.
-module neko.platform.domain.services.policies;
+module neko.platform.domain.services.policies.transfer;
 
 import std.digest : toHexString, LetterCase;
 import std.digest.sha : sha256Of;
@@ -14,17 +14,6 @@ import neko.platform.domain.exceptions;
 
 @safe:
 
-/// Which services a platform instance may host.
-struct ClassificationPolicy {
-  SecurityDomain platformDomain;
-
-  /// A platform must never host data classified above its own domain.
-  void requireHostable(SecurityDomain classification) const {
-    if (classification > platformDomain)
-      throw new PolicyViolationException("A " ~ platformDomain.label ~ " platform cannot host "
-          ~ classification.label ~ " services");
-  }
-}
 
 /// One-way transfer rules ("no write-down"): data only moves to higher domains.
 struct TransferPolicy {
@@ -66,15 +55,6 @@ struct TransferPolicy {
 }
 ///
 unittest {
-  auto hosting = ClassificationPolicy(SecurityDomain.restricted);
-  hosting.requireHostable(SecurityDomain.open);
-  bool refused;
-  try
-    hosting.requireHostable(SecurityDomain.secret);
-  catch (PolicyViolationException)
-    refused = true;
-  assert(refused);
-
   TransferPackage pkg;
   pkg.name = "report";
   pkg.sourceDomain = SecurityDomain.open;
@@ -86,6 +66,7 @@ unittest {
   TransferPolicy(SecurityDomain.confidential).requireImportable(pkg);
 
   // downward export
+  bool refused;
   refused = false;
   try
     TransferPolicy(SecurityDomain.confidential).requireExportTo(SecurityDomain.open);
@@ -104,6 +85,7 @@ unittest {
   // tampered payload
   pkg.payload = `{"a":2}`;
   bool tampered;
+  tampered = false;
   try
     TransferPolicy(SecurityDomain.confidential).requireImportable(pkg);
   catch (IntegrityException)

@@ -220,8 +220,7 @@ class ManageFilesUseCase : IManageFilesUseCase {
 version (unittest) {
   import std.typecons : nullable;
   import neko.platform.application.services : FixedClock, SequentialIds;
-  import neko.platform.application.usecases.manage_landscape : FakeLandscape;
-  import neko.platform.application.usecases.manage_users : fails, NoEvents;
+  import neko.platform.application.usecases;
   import std.datetime.date : DateTime;
   import std.datetime.systime : SysTime;
   import std.datetime.timezone : UTC;

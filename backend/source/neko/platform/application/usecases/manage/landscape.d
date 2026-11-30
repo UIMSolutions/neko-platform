@@ -1353,8 +1353,7 @@ unittest {
   import std.datetime.timezone : UTC;
   import std.typecons : nullable;
   import neko.platform.application.services : FixedClock;
-  import neko.platform.application.usecases.manage_files : FakeFiles;
-  import neko.platform.application.usecases.manage_users : fails, NoEvents;
+  import neko.platform.application.usecases;
 
   auto repo = new FakeLandscape;
   auto usage = new FakeUsage;

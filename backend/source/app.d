@@ -36,6 +36,8 @@ int main(string[] args) {
     logError("Invalid configuration: %s", e.msg);
     return 2;
   }
+
+  /// Configure logging and build the platform instance.
   configureLogging(config.logLevel);
   auto instance = buildInstance(config, selfDomain);
 

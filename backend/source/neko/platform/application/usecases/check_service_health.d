@@ -62,7 +62,7 @@ class CheckServiceHealthUseCase : ICheckServiceHealthUseCase {
 unittest {
   import std.datetime.systime : SysTime;
   import neko.platform.application.services : FixedClock;
-  import neko.platform.application.usecases.manage_services : FakeServices, RecordingEvents;
+  import neko.platform.application.usecases;
 
   class DownGateway : IServiceHealthGateway {
     HealthState probe(string url) {

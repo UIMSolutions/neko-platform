@@ -155,7 +155,7 @@ unittest {
   import std.datetime.systime : SysTime;
   import std.string : replace;
   import neko.platform.application.services : FixedClock, SequentialIds;
-  import neko.platform.application.usecases.manage_services : RecordingEvents;
+  import neko.platform.application.usecases;
 
   auto clock = new FixedClock(SysTime(0));
   auto openSide = new TransferPackagesUseCase(new FakeTransfers, new RecordingEvents, clock,

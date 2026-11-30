@@ -233,7 +233,7 @@ class ManageUsersUseCase : IManageUsersUseCase, IAuthenticateUseCase {
 version (unittest) {
   import std.typecons : nullable;
   import neko.platform.application.services : FixedClock, SequentialIds;
-  import neko.platform.application.usecases.manage_roles : ManageRolesUseCase;
+  import neko.platform.application.usecases;
   import std.datetime.date : DateTime;
   import std.datetime.systime : SysTime;
   import std.datetime.timezone : UTC;

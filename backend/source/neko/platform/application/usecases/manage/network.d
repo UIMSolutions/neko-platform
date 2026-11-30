@@ -146,7 +146,7 @@ NetworkScope parseScope(string text) {
 ///
 unittest {
   import neko.platform.application.services : FixedClock, SequentialIds;
-  import neko.platform.application.usecases.manage_users : fails, NoEvents;
+  import neko.platform.application.usecases;
   import std.datetime.date : DateTime;
   import std.datetime.timezone : UTC;
 

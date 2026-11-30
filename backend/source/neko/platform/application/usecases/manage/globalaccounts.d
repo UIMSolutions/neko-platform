@@ -124,7 +124,7 @@ unittest {
   import std.datetime.date : DateTime;
   import std.datetime.timezone : UTC;
   import neko.platform.application.services : FixedClock;
-  import neko.platform.application.usecases.manage_users : fails, NoEvents;
+  import neko.platform.application.usecases;
 
   class FakeRegistry : IGlobalAccountRepository {
     GlobalAccountEntry[string] items;

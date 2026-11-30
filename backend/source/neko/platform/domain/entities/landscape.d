@@ -47,7 +47,7 @@ import std.string : split, strip, toLower;
 import neko.platform.domain.enumerations.rights : accessRights;
 import neko.platform.domain.enumerations.security : SecurityDomain;
 import neko.platform.domain.exceptions;
-import neko.platform.domain.entities.recovery : RecoveryPlan, activeRegion, recoveryAdvice, recoveryIssues;
+import neko.platform.domain.entities;
 
 @safe:
 
@@ -114,28 +114,6 @@ struct Entitlement {
   string plan;
   /// Units; `unlimited` = pay per use.
   long quota;
-}
-
-/// A named set of access rights with its members, valid at one level (and,
-/// for the global account and directories, for everything below).
-struct RoleCollection {
-  string name;
-  string description;
-  /// Access right keys ("files.manage").
-  string[] rights;
-  /// User names.
-  string[] members;
-
-  RoleCollection copy() const pure nothrow {
-    return RoleCollection(name, description, rights.dup, members.dup);
-  }
-}
-
-private RoleCollection[] copyAll(const(RoleCollection)[] list) pure nothrow {
-  RoleCollection[] r;
-  foreach (x; list)
-    r ~= x.copy;
-  return r;
 }
 
 struct GlobalAccount {

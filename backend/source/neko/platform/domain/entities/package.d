@@ -6,10 +6,8 @@
 module neko.platform.domain.entities;
 
 public:
-  import neko.platform.domain.entities.service;
   import neko.platform.domain.entities.transfer;
   import neko.platform.domain.entities.account;
-  import neko.platform.domain.entities.role;
   import neko.platform.domain.entities.file;
   import neko.platform.domain.entities.iprule;
   import neko.platform.domain.entities.landscape;
@@ -17,4 +15,7 @@ public:
   import neko.platform.domain.entities.globalaccounts;
   import neko.platform.domain.entities.transfer;
   import neko.platform.domain.entities.recovery;
+  import neko.platform.domain.entities.role;
+  import neko.platform.domain.entities.rolecollection;
+  import neko.platform.domain.entities.service;
   import neko.platform.domain.entities.serviceassignments;

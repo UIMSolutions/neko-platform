@@ -134,33 +134,6 @@ struct RecoveryEvent {
   bool success = true;
 }
 
-/// The disaster recovery set-up of a subaccount. Disabled = unprotected.
-struct RecoveryPlan {
-  bool enabled;
-  string secondaryRegion;
-  RecoveryStrategy strategy = RecoveryStrategy.warmStandby;
-  long rpoMinutes = 15;
-  long rtoMinutes = 60;
-  /// Running in the secondary region.
-  bool failedOver;
-  SysTime lastFailoverAt;
-  SysTime lastDrillAt;
-  /// Newest first.
-  RecoveryEvent[] history;
-
-  RecoveryPlan copy() const pure nothrow {
-    return RecoveryPlan(enabled, secondaryRegion, strategy, rpoMinutes, rtoMinutes, failedOver, lastFailoverAt,
-      lastDrillAt, history.dup);
-  }
-
-  /// Adds to the history (newest first), forgetting the oldest entries.
-  void record(RecoveryEvent e) pure nothrow {
-    history = e ~ history;
-    if (history.length > maxRecoveryHistory)
-      history = history[0 .. maxRecoveryHistory];
-  }
-}
-
 /// The region serving the subaccount now.
 string activeRegion(const Subaccount s) pure nothrow {
   return s.recovery.failedOver && s.recovery.secondaryRegion.length ? s.recovery.secondaryRegion : s.region;

@@ -1,19 +1,34 @@
-neko.ui.define([
+sap.ui.define([
   "neko/platform/controller/BaseController",
-  "neko/m/MessageBox"
+  "sap/m/MessageBox"
 ], function (BaseController, MessageBox) {
   "use strict";
 
   return BaseController.extend("neko.platform.controller.ServiceDetail", {
+    _closeRoute: "services",
+
     onInit: function () {
       this.getRouter().getRoute("service").attachPatternMatched(this._onRouteMatched, this);
+      this.subscribeRefresh(this._refresh);
+    },
+
+    onExit: function () {
+      this.unsubscribeRefresh(this._refresh);
     },
 
     _onRouteMatched: function (oEvent) {
+      this.rememberRoute(oEvent);
       var sId = decodeURIComponent(oEvent.getParameter("arguments").id);
       this.getModel("ui").setProperty("/editMode", false);
       // OData key literal: single quotes are escaped by doubling.
       this.getView().bindElement({ path: "/Services('" + sId.replace(/'/g, "''") + "')" });
+    },
+
+    _refresh: function () {
+      var oBinding = this.getView().getElementBinding();
+      if (oBinding) {
+        oBinding.refresh();
+      }
     },
 
     _serviceId: function () {
@@ -22,9 +37,7 @@ neko.ui.define([
 
     _run: function (sAction, sSuccessKey) {
       return this.withBusy(this.callAction(sAction, { ID: this._serviceId() }), sSuccessKey)
-        .then(function () {
-          this.getView().getElementBinding().refresh();
-        }.bind(this))
+        .then(this.publishRefresh.bind(this))
         .catch(function () { /* reported by withBusy */ });
     },
 
@@ -60,7 +73,10 @@ neko.ui.define([
             return;
           }
           this.withBusy(oContext.delete("$direct"), "action.deleted")
-            .then(this.onNavBack.bind(this))
+            .then(function () {
+              this.publishRefresh();
+              this.onCloseColumn();
+            }.bind(this))
             .catch(function () { /* reported by withBusy */ });
         }.bind(this)
       });

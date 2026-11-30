@@ -1,0 +1,145 @@
+<mvc:View
+  controllerName="neko.platform.controller.Launchpad"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns:core="sap.ui.core"
+  xmlns:f="sap.f"
+  xmlns="sap.m">
+  <!-- Fiori launchpad: tile groups bound to the Overview singleton (inherited from the shell). -->
+  <Page id="launchpadPage" showHeader="false" class="nekoLaunchpad sapUiResponsiveContentPadding">
+    <VBox class="sapUiSmallMargin">
+      <Title text="{i18n>launchpad.welcome} {session>/user}" level="H1" titleStyle="H3" wrapping="true"/>
+      <Text text="{i18n>appDescription}" class="sapUiTinyMarginTop"/>
+      <MessageStrip
+        text="{i18n>launchpad.demo}"
+        type="Information"
+        showIcon="true"
+        visible="{session>/demo}"
+        class="sapUiSmallMarginTop"/>
+    </VBox>
+
+    <!-- Service catalogue -->
+    <Title text="{i18n>launchpad.groupServices}" level="H2" class="sapUiSmallMarginBegin sapUiMediumMarginTop"/>
+    <f:GridContainer id="servicesGroup" class="sapUiSmallMargin" snapToRow="true">
+      <f:layout>
+        <f:GridContainerSettings rowSize="5.25rem" columnSize="5.25rem" gap="1rem"/>
+      </f:layout>
+      <f:layoutS>
+        <f:GridContainerSettings rowSize="4.5rem" columnSize="4.5rem" gap="0.5rem"/>
+      </f:layoutS>
+      <GenericTile id="tileServices" header="{i18n>servicesTitle}" subheader="{i18n>launchpad.servicesSub}"
+        press=".onNavigate" class="nekoTile">
+        <customData><core:CustomData key="route" value="services"/></customData>
+        <layoutData><f:GridContainerItemLayoutData minRows="2" columns="2"/></layoutData>
+        <TileContent footer="{i18n>launchpad.catalogue}">
+          <NumericContent value="{ServiceCount}" icon="sap-icon://cloud" withMargin="false" nullifyValue="false"/>
+        </TileContent>
+      </GenericTile>
+      <GenericTile id="tileActive" header="{i18n>overview.active}" subheader="{i18n>servicesTitle}"
+        press=".onNavigate">
+        <customData><core:CustomData key="route" value="services"/></customData>
+        <layoutData><f:GridContainerItemLayoutData minRows="2" columns="2"/></layoutData>
+        <TileContent footer="{i18n>launchpad.running}">
+          <NumericContent value="{ActiveServices}" valueColor="Good" icon="sap-icon://status-positive"
+            withMargin="false" nullifyValue="false"/>
+        </TileContent>
+      </GenericTile>
+      <GenericTile id="tileDown" header="{i18n>overview.down}" subheader="{i18n>launchpad.healthChecks}"
+        press=".onNavigate">
+        <customData><core:CustomData key="route" value="services"/></customData>
+        <layoutData><f:GridContainerItemLayoutData minRows="2" columns="2"/></layoutData>
+        <TileContent footer="{= %{ServicesDown} > 0 ? ${i18n>launchpad.attention} : ${i18n>launchpad.allGood} }">
+          <NumericContent value="{ServicesDown}" valueColor="{= %{ServicesDown} > 0 ? 'Error' : 'Neutral' }"
+            icon="sap-icon://stethoscope" withMargin="false" nullifyValue="false"/>
+        </TileContent>
+      </GenericTile>
+      <GenericTile id="tileRegister" header="{i18n>services.register}" subheader="{i18n>launchpad.registerSub}"
+        press=".onAction">
+        <customData>
+          <core:CustomData key="route" value="services"/>
+          <core:CustomData key="action" value="register"/>
+        </customData>
+        <layoutData><f:GridContainerItemLayoutData minRows="2" columns="2"/></layoutData>
+        <TileContent>
+          <ImageContent src="sap-icon://add"/>
+        </TileContent>
+      </GenericTile>
+    </f:GridContainer>
+
+    <!-- Data transfers -->
+    <Title text="{i18n>launchpad.groupTransfers}" level="H2" class="sapUiSmallMarginBegin sapUiMediumMarginTop"/>
+    <f:GridContainer id="transfersGroup" class="sapUiSmallMargin" snapToRow="true">
+      <f:layout>
+        <f:GridContainerSettings rowSize="5.25rem" columnSize="5.25rem" gap="1rem"/>
+      </f:layout>
+      <f:layoutS>
+        <f:GridContainerSettings rowSize="4.5rem" columnSize="4.5rem" gap="0.5rem"/>
+      </f:layoutS>
+      <GenericTile id="tileTransfers" header="{i18n>transfersTitle}"
+        subheader="{OutboundTransfers} {i18n>direction.outbound} · {InboundTransfers} {i18n>direction.inbound}"
+        press=".onNavigate">
+        <customData><core:CustomData key="route" value="transfers"/></customData>
+        <layoutData><f:GridContainerItemLayoutData minRows="2" columns="2"/></layoutData>
+        <TileContent footer="{i18n>overview.rejected}: {RejectedTransfers}">
+          <NumericContent value="{TransferCount}" icon="sap-icon://journey-arrive" withMargin="false"
+            nullifyValue="false"/>
+        </TileContent>
+      </GenericTile>
+      <GenericTile id="tileExport" header="{i18n>transfers.export}" subheader="{i18n>launchpad.exportSub}"
+        press=".onAction" visible="{= %{CanExport} === true }">
+        <customData>
+          <core:CustomData key="route" value="transfers"/>
+          <core:CustomData key="action" value="export"/>
+        </customData>
+        <layoutData><f:GridContainerItemLayoutData minRows="2" columns="2"/></layoutData>
+        <TileContent>
+          <ImageContent src="sap-icon://outbox"/>
+        </TileContent>
+      </GenericTile>
+      <GenericTile id="tileImport" header="{i18n>transfers.import}" subheader="{i18n>launchpad.importSub}"
+        press=".onAction" visible="{= %{CanImport} === true }">
+        <customData>
+          <core:CustomData key="route" value="transfers"/>
+          <core:CustomData key="action" value="import"/>
+        </customData>
+        <layoutData><f:GridContainerItemLayoutData minRows="2" columns="2"/></layoutData>
+        <TileContent>
+          <ImageContent src="sap-icon://inbox"/>
+        </TileContent>
+      </GenericTile>
+    </f:GridContainer>
+
+    <!-- Platform -->
+    <Title text="{i18n>launchpad.groupPlatform}" level="H2" class="sapUiSmallMarginBegin sapUiMediumMarginTop"/>
+    <f:GridContainer id="platformGroup" class="sapUiSmallMargin" snapToRow="true">
+      <f:layout>
+        <f:GridContainerSettings rowSize="5.25rem" columnSize="5.25rem" gap="1rem"/>
+      </f:layout>
+      <f:layoutS>
+        <f:GridContainerSettings rowSize="4.5rem" columnSize="4.5rem" gap="0.5rem"/>
+      </f:layoutS>
+      <GenericTile id="tileDomain" header="{i18n>shell.domain}"
+        subheader="{path: 'Domain', formatter: '.formatter.domainText'}" press=".onShowDomain">
+        <layoutData><f:GridContainerItemLayoutData minRows="2" columns="2"/></layoutData>
+        <TileContent footer="{Environment}">
+          <ImageContent src="sap-icon://shield"/>
+        </TileContent>
+      </GenericTile>
+      <GenericTile id="tileMonitoring" header="{i18n>nav.monitoring}" subheader="{i18n>launchpad.monitoringSub}"
+        press=".onExternal" visible="{= !${session>/demo} }">
+        <customData><core:CustomData key="href" value="status"/></customData>
+        <layoutData><f:GridContainerItemLayoutData minRows="2" columns="2"/></layoutData>
+        <TileContent footer="{i18n>launchpad.newTab}">
+          <ImageContent src="sap-icon://line-chart"/>
+        </TileContent>
+      </GenericTile>
+      <GenericTile id="tileAccount" header="{i18n>nav.account}" subheader="{session>/user}"
+        press=".onExternal" visible="{= !${session>/demo} }">
+        <customData><core:CustomData key="href" value="account"/></customData>
+        <layoutData><f:GridContainerItemLayoutData minRows="2" columns="2"/></layoutData>
+        <TileContent footer="{i18n>launchpad.newTab}">
+          <ImageContent src="sap-icon://person-placeholder"/>
+        </TileContent>
+      </GenericTile>
+    </f:GridContainer>
+  </Page>
+</mvc:View>

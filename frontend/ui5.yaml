@@ -14,11 +14,12 @@ framework:
   name: OpenUI5
   version: "1.120.21"
   libraries:
-  - name: neko.m
-  - name: neko.f
-  - name: neko.ui.core
-  - name: neko.ui.layout
-  - name: neko.ui.unified
+  - name: sap.m
+  - name: sap.f
+  - name: sap.ui.core
+  - name: sap.ui.layout
+  - name: sap.ui.unified
+  - name: sap.tnt
   - name: themelib_sap_fiori_3
 builder:
   resources:
@@ -41,3 +42,24 @@ server:
     afterMiddleware: compression
     configuration:
       baseUri: "http://localhost:8080/rest"
+  # Sign-in/out (session cookie) and the backend web pages linked from the launchpad.
+  - name: ui5-middleware-simpleproxy
+    mountPath: /login
+    afterMiddleware: compression
+    configuration:
+      baseUri: "http://localhost:8080/login"
+  - name: ui5-middleware-simpleproxy
+    mountPath: /logout
+    afterMiddleware: compression
+    configuration:
+      baseUri: "http://localhost:8080/logout"
+  - name: ui5-middleware-simpleproxy
+    mountPath: /account
+    afterMiddleware: compression
+    configuration:
+      baseUri: "http://localhost:8080/account"
+  - name: ui5-middleware-simpleproxy
+    mountPath: /status
+    afterMiddleware: compression
+    configuration:
+      baseUri: "http://localhost:8080/status"

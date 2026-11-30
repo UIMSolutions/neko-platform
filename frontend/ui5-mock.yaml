@@ -13,17 +13,18 @@ framework:
   name: OpenUI5
   version: "1.120.21"
   libraries:
-  - name: neko.m
-  - name: neko.f
-  - name: neko.ui.core
-  - name: neko.ui.layout
-  - name: neko.ui.unified
+  - name: sap.m
+  - name: sap.f
+  - name: sap.ui.core
+  - name: sap.ui.layout
+  - name: sap.ui.unified
+  - name: sap.tnt
   - name: themelib_sap_fiori_3
 server:
   settings:
     httpPort: 8091
   customMiddleware:
-  - name: neko-fe-mockserver
+  - name: sap-fe-mockserver
     beforeMiddleware: csp
     configuration:
       mountPath: /
@@ -33,3 +34,9 @@ server:
         mockdataPath: ./localService/mockdata
         generateMockData: false
       annotations: []
+  # The UI5 test starter loads suites as test-resources/<namespace>/…; serve test/ there.
+  - name: ui5-middleware-simpleproxy
+    mountPath: /test-resources/neko/platform
+    afterMiddleware: compression
+    configuration:
+      baseUri: "http://localhost:8091/test"

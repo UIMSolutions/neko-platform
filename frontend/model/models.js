@@ -1,6 +1,6 @@
-neko.ui.define([
-  "neko/ui/model/json/JSONModel",
-  "neko/ui/Device"
+sap.ui.define([
+  "sap/ui/model/json/JSONModel",
+  "sap/ui/Device"
 ], function (JSONModel, Device) {
   "use strict";
 
@@ -16,6 +16,15 @@ neko.ui.define([
       return new JSONModel({
         busy: false,
         editMode: false,
+        // shell: FlexibleColumnLayout state, side navigation, theme
+        layout: "OneColumn",
+        actionButtons: { midColumn: {}, endColumn: {} },
+        sideExpanded: !Device.system.phone,
+        navKey: "home",
+        dark: false,
+        // a launchpad tile asked the target page to open a dialog ("register", "export", "import")
+        pendingAction: "",
+        transferDocument: { loading: false, text: "", error: "" },
         register: {},
         exportForm: {},
         importForm: {}

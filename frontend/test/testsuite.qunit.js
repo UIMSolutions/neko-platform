@@ -1,4 +1,4 @@
-neko.ui.define(function () {
+sap.ui.define(function () {
   "use strict";
 
   return {

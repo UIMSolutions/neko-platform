@@ -1,4 +1,4 @@
-neko.ui.define([
+sap.ui.define([
   "neko/platform/controller/BaseController"
 ], function (BaseController) {
   "use strict";

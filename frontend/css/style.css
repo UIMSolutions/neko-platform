@@ -1,0 +1,37 @@
+/* Neko Platform cockpit — additions to the sap_fiori_3 theme (theme parameters only, so dark mode follows). */
+
+/* Login: full-page brand background with a centered card. */
+.nekoLoginPage > section,
+.nekoLoginPage .sapMPageEnableScrolling {
+  background: linear-gradient(135deg, var(--sapShellColor, #354a5f) 0%, var(--sapBrandColor, #0a6ed1) 100%);
+}
+
+.nekoLoginCard {
+  box-shadow: var(--sapContent_Shadow3, 0 0.625rem 1.875rem 0 rgba(0, 0, 0, 0.15));
+}
+
+.nekoLoginHint,
+.nekoLoginHint.sapMText {
+  color: var(--sapContent_LabelColor);
+  font-size: var(--sapFontSmallSize);
+}
+
+.nekoLoginFooter.sapMText {
+  color: var(--sapShell_TextColor, #fff);
+  opacity: 0.85;
+  font-size: var(--sapFontSmallSize);
+}
+
+/* Launchpad: page background like the Fiori launchpad. */
+.nekoLaunchpad > section {
+  background-color: var(--sapBackgroundColor);
+}
+
+/* Monospaced values: checksums, transfer documents. */
+.nekoMono,
+.nekoMono textarea,
+.nekoMono.sapMText {
+  font-family: var(--sapFontFamilyMono, "Consolas", "Menlo", monospace);
+  font-size: var(--sapFontSmallSize);
+  word-break: break-all;
+}

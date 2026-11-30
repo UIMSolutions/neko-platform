@@ -1,72 +1,134 @@
 <mvc:View
   controllerName="neko.platform.controller.ServiceDetail"
-  xmlns:mvc="neko.ui.core.mvc"
-  xmlns:core="neko.ui.core"
-  xmlns:form="neko.ui.layout.form"
-  xmlns="neko.m">
-  <Page id="servicePage" title="{Name}" showNavButton="true" navButtonPress=".onNavBack" showFooter="true">
-    <content>
-      <ObjectHeader
-        title="{Name}"
-        intro="{Description}"
-        icon="neko-icon://cloud"
-        responsive="true"
-        backgroundDesign="Translucent">
-        <statuses>
-          <ObjectStatus title="{i18n>services.status}"
-            text="{path: 'Status', formatter: '.formatter.serviceStatusText'}"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns:core="sap.ui.core"
+  xmlns:f="sap.f"
+  xmlns:form="sap.ui.layout.form"
+  xmlns="sap.m">
+  <!-- Mid column: one service with its life-cycle actions. -->
+  <f:DynamicPage id="servicePage" toggleHeaderOnTitleClick="true" showFooter="true">
+    <f:title>
+      <f:DynamicPageTitle>
+        <f:heading>
+          <Title id="serviceTitle" text="{Name}" wrapping="true"/>
+        </f:heading>
+        <f:expandedContent>
+          <Text text="{Description}"/>
+        </f:expandedContent>
+        <f:snappedContent>
+          <ObjectStatus text="{path: 'Status', formatter: '.formatter.serviceStatusText'}"
             state="{path: 'Status', formatter: '.formatter.serviceStatusState'}"/>
-          <ObjectStatus title="{i18n>services.health}"
-            text="{path: 'Health', formatter: '.formatter.healthText'}"
-            icon="{path: 'Health', formatter: '.formatter.healthIcon'}"
-            state="{path: 'Health', formatter: '.formatter.healthState'}"/>
-        </statuses>
-        <attributes>
-          <ObjectAttribute title="{i18n>services.classification}"
-            text="{path: 'Classification', formatter: '.formatter.domainText'}"/>
-          <ObjectAttribute title="{i18n>services.lastChecked}" text="{LastCheckedAt}"/>
-          <ObjectAttribute title="ID" text="{ID}"/>
-        </attributes>
-      </ObjectHeader>
+        </f:snappedContent>
+        <f:actions>
+          <ToggleButton id="editButton" text="{= ${ui>/editMode} ? ${i18n>done} : ${i18n>edit} }"
+            icon="sap-icon://edit" type="Transparent" pressed="{ui>/editMode}"
+            enabled="{= %{Status} !== 'retired' }"/>
+        </f:actions>
+        <f:navigationActions>
+          <OverflowToolbarButton type="Transparent" icon="sap-icon://full-screen" tooltip="{i18n>column.fullScreen}"
+            press=".onFullScreen" visible="{= !!${ui>/actionButtons/midColumn/fullScreen} }"/>
+          <OverflowToolbarButton type="Transparent" icon="sap-icon://exit-full-screen"
+            tooltip="{i18n>column.exitFullScreen}" press=".onExitFullScreen"
+            visible="{= !!${ui>/actionButtons/midColumn/exitFullScreen} }"/>
+          <OverflowToolbarButton id="closeButton" type="Transparent" icon="sap-icon://decline"
+            tooltip="{i18n>column.close}" press=".onCloseColumn"
+            visible="{= !!${ui>/actionButtons/midColumn/closeColumn} }"/>
+        </f:navigationActions>
+      </f:DynamicPageTitle>
+    </f:title>
 
-      <form:SimpleForm
-        id="serviceForm"
-        editable="true"
-        layout="ResponsiveGridLayout"
-        labelSpanL="3" labelSpanM="3" emptySpanL="4" emptySpanM="2"
-        title="{i18n>services.details}">
-        <form:content>
-          <Label text="{i18n>services.description}"/>
-          <Input id="descriptionInput" value="{Description}" editable="{= ${ui>/editMode} &amp;&amp; %{Status} !== 'retired' }"/>
-          <Label text="{i18n>services.baseUrl}"/>
-          <Input id="baseUrlInput" value="{BaseUrl}" placeholder="https://service.example"
-            editable="{= ${ui>/editMode} &amp;&amp; %{Status} !== 'retired' }"/>
-          <Label text="{i18n>services.healthPath}"/>
-          <Input id="healthPathInput" value="{HealthPath}" placeholder="/health"
-            editable="{= ${ui>/editMode} &amp;&amp; %{Status} !== 'retired' }"/>
-          <Label text="{i18n>services.created}"/>
-          <Text text="{CreatedAt}"/>
-          <Label text="{i18n>services.modified}"/>
-          <Text text="{ModifiedAt}"/>
-        </form:content>
-      </form:SimpleForm>
-    </content>
-    <footer>
+    <f:header>
+      <f:DynamicPageHeader pinnable="true">
+        <HBox wrap="Wrap" renderType="Bare">
+          <Avatar src="sap-icon://cloud" displaySize="M" displayShape="Square" backgroundColor="Accent6"
+            class="sapUiMediumMarginEnd sapUiSmallMarginBottom"/>
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <Label text="{i18n>services.status}"/>
+            <ObjectStatus text="{path: 'Status', formatter: '.formatter.serviceStatusText'}"
+              state="{path: 'Status', formatter: '.formatter.serviceStatusState'}" class="sapMObjectStatusLarge"/>
+          </VBox>
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <Label text="{i18n>services.health}"/>
+            <ObjectStatus text="{path: 'Health', formatter: '.formatter.healthText'}"
+              icon="{path: 'Health', formatter: '.formatter.healthIcon'}"
+              state="{path: 'Health', formatter: '.formatter.healthState'}" class="sapMObjectStatusLarge"/>
+          </VBox>
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <Label text="{i18n>services.classification}"/>
+            <ObjectStatus text="{path: 'Classification', formatter: '.formatter.domainText'}"
+              state="{path: 'Classification', formatter: '.formatter.domainState'}" class="sapMObjectStatusLarge"/>
+          </VBox>
+          <VBox class="sapUiSmallMarginBottom">
+            <Label text="{i18n>services.lastChecked}"/>
+            <Text text="{LastCheckedAt}"/>
+          </VBox>
+        </HBox>
+      </f:DynamicPageHeader>
+    </f:header>
+
+    <f:content>
+      <!-- ColumnLayout: one form column in a narrow mid column, two when there is room. -->
+      <form:Form id="serviceForm" editable="{ui>/editMode}">
+        <form:title>
+          <core:Title text="{i18n>services.details}"/>
+        </form:title>
+        <form:layout>
+          <form:ColumnLayout columnsM="1" columnsL="2" columnsXL="2" labelCellsLarge="4"/>
+        </form:layout>
+        <form:formContainers>
+          <form:FormContainer title="{i18n>services.endpoint}">
+            <form:formElements>
+              <form:FormElement label="{i18n>services.description}">
+                <form:fields>
+                  <Input id="descriptionInput" value="{Description}"
+                    editable="{= ${ui>/editMode} &amp;&amp; %{Status} !== 'retired' }"/>
+                </form:fields>
+              </form:FormElement>
+              <form:FormElement label="{i18n>services.baseUrl}">
+                <form:fields>
+                  <Input id="baseUrlInput" value="{BaseUrl}" placeholder="https://service.example" type="Url"
+                    editable="{= ${ui>/editMode} &amp;&amp; %{Status} !== 'retired' }"/>
+                </form:fields>
+              </form:FormElement>
+              <form:FormElement label="{i18n>services.healthPath}">
+                <form:fields>
+                  <Input id="healthPathInput" value="{HealthPath}" placeholder="/health"
+                    editable="{= ${ui>/editMode} &amp;&amp; %{Status} !== 'retired' }"/>
+                </form:fields>
+              </form:FormElement>
+            </form:formElements>
+          </form:FormContainer>
+          <form:FormContainer title="{i18n>services.administration}">
+            <form:formElements>
+              <form:FormElement label="ID">
+                <form:fields><Text text="{ID}"/></form:fields>
+              </form:FormElement>
+              <form:FormElement label="{i18n>services.created}">
+                <form:fields><Text text="{CreatedAt}"/></form:fields>
+              </form:FormElement>
+              <form:FormElement label="{i18n>services.modified}">
+                <form:fields><Text text="{ModifiedAt}"/></form:fields>
+              </form:FormElement>
+            </form:formElements>
+          </form:FormContainer>
+        </form:formContainers>
+      </form:Form>
+    </f:content>
+
+    <f:footer>
       <OverflowToolbar>
-        <ToggleButton id="editButton" text="{= ${ui>/editMode} ? ${i18n>done} : ${i18n>edit} }"
-          icon="neko-icon://edit" pressed="{ui>/editMode}" enabled="{= %{Status} !== 'retired' }"/>
         <ToolbarSpacer/>
         <Button id="activateButton" text="{i18n>action.activate}" type="Accept"
           enabled="{= %{Status} === 'registered' || %{Status} === 'suspended' }" press=".onActivate"/>
         <Button id="suspendButton" text="{i18n>action.suspend}"
           enabled="{= %{Status} === 'active' }" press=".onSuspend"/>
-        <Button id="checkButton" text="{i18n>action.check}" icon="neko-icon://stethoscope"
+        <Button id="checkButton" text="{i18n>action.check}" icon="sap-icon://stethoscope"
           enabled="{= %{Status} === 'active' &amp;&amp; !!%{BaseUrl} }" press=".onCheckHealth"/>
         <Button id="retireButton" text="{i18n>action.retire}" type="Reject"
           enabled="{= %{Status} !== 'retired' }" press=".onRetire"/>
-        <Button id="deleteButton" text="{i18n>action.delete}" icon="neko-icon://delete" type="Reject"
+        <Button id="deleteButton" text="{i18n>action.delete}" icon="sap-icon://delete" type="Reject"
           visible="{= %{Status} === 'retired' }" press=".onDelete"/>
       </OverflowToolbar>
-    </footer>
-  </Page>
+    </f:footer>
+  </f:DynamicPage>
 </mvc:View>

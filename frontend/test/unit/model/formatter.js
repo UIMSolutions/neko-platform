@@ -1,7 +1,7 @@
 /*global QUnit */
-neko.ui.define([
+sap.ui.define([
   "neko/platform/model/formatter",
-  "neko/ui/core/library"
+  "sap/ui/core/library"
 ], function (formatter, coreLibrary) {
   "use strict";
 
@@ -20,7 +20,7 @@ neko.ui.define([
     assert.strictEqual(formatter.healthState("up"), ValueState.Success);
     assert.strictEqual(formatter.healthState("down"), ValueState.Error);
     assert.strictEqual(formatter.healthState("unknown"), ValueState.None);
-    assert.strictEqual(formatter.healthIcon("down"), "neko-icon://status-negative");
+    assert.strictEqual(formatter.healthIcon("down"), "sap-icon://status-negative");
   });
 
   QUnit.test("domain classification gets stronger colours", function (assert) {

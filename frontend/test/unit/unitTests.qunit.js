@@ -1,5 +1,6 @@
-neko.ui.define([
-  "./model/formatter"
+sap.ui.define([
+  "./model/formatter",
+  "./model/session"
 ], function () {
   "use strict";
 });

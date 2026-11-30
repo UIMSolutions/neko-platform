@@ -1,0 +1,114 @@
+<mvc:View
+  controllerName="neko.platform.controller.TransferDetail"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns:core="sap.ui.core"
+  xmlns:f="sap.f"
+  xmlns:form="sap.ui.layout.form"
+  xmlns="sap.m">
+  <!-- Mid column: one transfer. "Transfer document" opens the sealed package in the end column. -->
+  <f:DynamicPage id="transferPage" toggleHeaderOnTitleClick="true" showFooter="false">
+    <f:title>
+      <f:DynamicPageTitle>
+        <f:heading>
+          <Title id="transferTitle" text="{Name}" wrapping="true"/>
+        </f:heading>
+        <f:expandedContent>
+          <Text text="{SourceDomain} → {TargetDomain}"/>
+        </f:expandedContent>
+        <f:snappedContent>
+          <ObjectStatus text="{path: 'Status', formatter: '.formatter.transferStatusText'}"
+            state="{path: 'Status', formatter: '.formatter.transferStatusState'}"/>
+        </f:snappedContent>
+        <f:actions>
+          <Button id="documentButton" text="{i18n>transfer.document}" icon="sap-icon://document-text"
+            type="Emphasized" press=".onShowDocument"
+            visible="{path: 'Direction', targetType: 'any', formatter: '.formatter.isOutbound'}"/>
+          <Button id="downloadButton" icon="sap-icon://download" tooltip="{i18n>transfers.download}"
+            type="Transparent" press=".onDownload"
+            visible="{path: 'Direction', targetType: 'any', formatter: '.formatter.isOutbound'}"/>
+        </f:actions>
+        <f:navigationActions>
+          <OverflowToolbarButton type="Transparent" icon="sap-icon://full-screen" tooltip="{i18n>column.fullScreen}"
+            press=".onFullScreen" visible="{= !!${ui>/actionButtons/midColumn/fullScreen} }"/>
+          <OverflowToolbarButton type="Transparent" icon="sap-icon://exit-full-screen"
+            tooltip="{i18n>column.exitFullScreen}" press=".onExitFullScreen"
+            visible="{= !!${ui>/actionButtons/midColumn/exitFullScreen} }"/>
+          <OverflowToolbarButton type="Transparent" icon="sap-icon://decline" tooltip="{i18n>column.close}"
+            press=".onCloseColumn" visible="{= !!${ui>/actionButtons/midColumn/closeColumn} }"/>
+        </f:navigationActions>
+      </f:DynamicPageTitle>
+    </f:title>
+
+    <f:header>
+      <f:DynamicPageHeader pinnable="true">
+        <HBox wrap="Wrap" renderType="Bare">
+          <Avatar src="{path: 'Direction', formatter: '.formatter.directionIcon'}" displaySize="M"
+            displayShape="Square" backgroundColor="Accent8" class="sapUiMediumMarginEnd sapUiSmallMarginBottom"/>
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <Label text="{i18n>transfers.status}"/>
+            <ObjectStatus text="{path: 'Status', formatter: '.formatter.transferStatusText'}"
+              state="{path: 'Status', formatter: '.formatter.transferStatusState'}" class="sapMObjectStatusLarge"/>
+          </VBox>
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <Label text="{i18n>transfers.direction}"/>
+            <ObjectStatus text="{path: 'Direction', formatter: '.formatter.directionText'}"
+              icon="{path: 'Direction', formatter: '.formatter.directionIcon'}" class="sapMObjectStatusLarge"/>
+          </VBox>
+          <VBox class="sapUiSmallMarginBottom">
+            <Label text="{i18n>transfers.size}"/>
+            <ObjectNumber number="{path: 'Size', targetType: 'any', formatter: '.formatter.bytes'}"/>
+          </VBox>
+        </HBox>
+      </f:DynamicPageHeader>
+    </f:header>
+
+    <f:content>
+      <VBox>
+        <MessageStrip text="{Reason}" type="Error" showIcon="true" visible="{= !!%{Reason} }"
+          class="sapUiSmallMarginBottom"/>
+        <form:Form id="transferForm" editable="false">
+          <form:title>
+            <core:Title text="{i18n>services.details}"/>
+          </form:title>
+          <form:layout>
+            <form:ColumnLayout columnsM="1" columnsL="2" columnsXL="2" labelCellsLarge="4"/>
+          </form:layout>
+          <form:formContainers>
+            <form:FormContainer title="{i18n>transfers.route}">
+              <form:formElements>
+                <form:FormElement label="{i18n>transfer.source}">
+                  <form:fields>
+                    <ObjectStatus text="{path: 'SourceDomain', formatter: '.formatter.domainText'}"
+                      state="{path: 'SourceDomain', formatter: '.formatter.domainState'}"/>
+                  </form:fields>
+                </form:FormElement>
+                <form:FormElement label="{i18n>export.target}">
+                  <form:fields>
+                    <ObjectStatus text="{path: 'TargetDomain', formatter: '.formatter.domainText'}"
+                      state="{path: 'TargetDomain', formatter: '.formatter.domainState'}"/>
+                  </form:fields>
+                </form:FormElement>
+                <form:FormElement label="{i18n>transfer.checksum}">
+                  <form:fields><Text text="{Checksum}" wrapping="true" class="nekoMono"/></form:fields>
+                </form:FormElement>
+              </form:formElements>
+            </form:FormContainer>
+            <form:FormContainer title="{i18n>services.administration}">
+              <form:formElements>
+                <form:FormElement label="ID">
+                  <form:fields><Text text="{ID}"/></form:fields>
+                </form:FormElement>
+                <form:FormElement label="{i18n>transfers.created}">
+                  <form:fields><Text text="{CreatedAt}"/></form:fields>
+                </form:FormElement>
+                <form:FormElement label="{i18n>transfer.createdBy}">
+                  <form:fields><Text text="{CreatedBy}"/></form:fields>
+                </form:FormElement>
+              </form:formElements>
+            </form:FormContainer>
+          </form:formContainers>
+        </form:Form>
+      </VBox>
+    </f:content>
+  </f:DynamicPage>
+</mvc:View>

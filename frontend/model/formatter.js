@@ -1,5 +1,5 @@
-neko.ui.define([
-  "neko/ui/core/library"
+sap.ui.define([
+  "sap/ui/core/library"
 ], function (coreLibrary) {
   "use strict";
 
@@ -14,7 +14,7 @@ neko.ui.define([
     // getText(…, true) searches the whole fallback chain (en → base) and returns
     // undefined instead of the key; hasText would only check the first bundle.
     var sText = oBundle && oBundle.getText(sPrefix + "." + sValue, undefined, true);
-    return sText === undefined ? sValue : sText;
+    return sText === undefined || sText === null ? sValue : sText;
   }
 
   return {
@@ -38,9 +38,9 @@ neko.ui.define([
 
     healthIcon: function (sHealth) {
       switch (sHealth) {
-        case "up": return "neko-icon://status-positive";
-        case "down": return "neko-icon://status-negative";
-        default: return "neko-icon://status-inactive";
+        case "up": return "sap-icon://status-positive";
+        case "down": return "sap-icon://status-negative";
+        default: return "sap-icon://status-inactive";
       }
     },
 
@@ -54,7 +54,7 @@ neko.ui.define([
     },
 
     directionIcon: function (sDirection) {
-      return sDirection === "outbound" ? "neko-icon://outbox" : "neko-icon://inbox";
+      return sDirection === "outbound" ? "sap-icon://outbox" : "sap-icon://inbox";
     },
 
     /** Higher classification → stronger colour. */
@@ -102,6 +102,17 @@ neko.ui.define([
 
     domainText: function (sValue) {
       return enumText(this, "domain", sValue);
+    },
+
+    /** ShellBar second title: "Security domain: Open". */
+    shellSecondTitle: function (sDomain) {
+      if (!sDomain) {
+        return "";
+      }
+      var oComponent = this && this.getOwnerComponent && this.getOwnerComponent();
+      var oBundle = oComponent && oComponent.getModel("i18n").getResourceBundle();
+      var sDomainText = enumText(this, "domain", sDomain);
+      return oBundle ? oBundle.getText("shell.secondTitle", [sDomainText]) : sDomainText;
     },
 
     isOutbound: function (sDirection) {

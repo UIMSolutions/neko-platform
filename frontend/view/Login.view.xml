@@ -1,0 +1,67 @@
+<mvc:View
+  controllerName="neko.platform.controller.Login"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns:core="sap.ui.core"
+  xmlns:f="sap.f"
+  xmlns:card="sap.f.cards"
+  xmlns="sap.m"
+  height="100%">
+  <Page id="loginPage" showHeader="false" enableScrolling="true" class="nekoLoginPage">
+    <FlexBox height="100%" alignItems="Center" justifyContent="Center" direction="Column">
+      <f:Card id="loginCard" width="22rem" class="nekoLoginCard">
+        <f:header>
+          <card:Header
+            title="{i18n>appTitle}"
+            subtitle="{i18n>login.subtitle}"
+            iconSrc="img/logo.svg"
+            iconDisplayShape="Square"/>
+        </f:header>
+        <f:content>
+          <VBox class="sapUiSmallMargin" width="100%" fitContainer="true" busy="{login>/busy}" busyIndicatorDelay="0">
+            <MessageStrip
+              id="loginError"
+              text="{login>/error}"
+              type="Error"
+              showIcon="true"
+              visible="{= !!${login>/error} }"
+              class="sapUiSmallMarginBottom"/>
+            <Label text="{i18n>login.user}" labelFor="loginUser" required="true"/>
+            <Input
+              id="loginUser"
+              value="{login>/user}"
+              valueLiveUpdate="true"
+              width="100%"
+              submit=".onSubmit"
+              placeholder="{i18n>login.userPlaceholder}">
+              <customData>
+                <core:CustomData key="autocomplete" value="username" writeToDom="true"/>
+              </customData>
+            </Input>
+            <Label text="{i18n>login.password}" labelFor="loginPassword" required="true" class="sapUiSmallMarginTop"/>
+            <Input
+              id="loginPassword"
+              type="Password"
+              value="{login>/password}"
+              valueLiveUpdate="true"
+              width="100%"
+              submit=".onSubmit">
+              <customData>
+                <core:CustomData key="autocomplete" value="current-password" writeToDom="true"/>
+              </customData>
+            </Input>
+            <Button
+              id="loginButton"
+              text="{i18n>login.signIn}"
+              type="Emphasized"
+              width="100%"
+              class="sapUiMediumMarginTop"
+              enabled="{= !!${login>/user} &amp;&amp; !!${login>/password} }"
+              press=".onSubmit"/>
+            <Text text="{i18n>login.hint}" class="sapUiSmallMarginTop nekoLoginHint"/>
+          </VBox>
+        </f:content>
+      </f:Card>
+      <Text text="{i18n>login.footer}" class="sapUiMediumMarginTop nekoLoginFooter"/>
+    </FlexBox>
+  </Page>
+</mvc:View>

@@ -1,26 +1,41 @@
 /*global QUnit */
-neko.ui.define([
-  "neko/ui/test/opaQunit",
-  "./pages/Main",
+sap.ui.define([
+  "sap/ui/test/opaQunit",
+  "./pages/Login",
+  "./pages/Launchpad",
+  "./pages/ServiceList",
   "./pages/ServiceDetail"
 ], function (opaTest) {
   "use strict";
 
   QUnit.module("Navigation");
 
-  opaTest("The service catalogue is shown on start", function (Given, When, Then) {
-    Given.iStartMyApp();
-    Then.onTheMainPage.iSeeServices(3);
+  opaTest("The login page is shown without a session", function (Given, When, Then) {
+    Given.iStartMyApp({ signedOut: true });
+    Then.onTheLoginPage.iSeeTheLoginPage();
   });
 
-  opaTest("Pressing a service opens its detail page", function (Given, When, Then) {
-    When.onTheMainPage.iPressTheService("management");
+  opaTest("Signing in opens the launchpad", function (Given, When, Then) {
+    // The mock server has no /login: the UI signs in in demo mode.
+    When.onTheLoginPage.iSignInAs("tester", "secret");
+    Then.onTheLaunchpad.iSeeTheTiles();
+  });
+
+  opaTest("The services tile opens the catalogue", function (Given, When, Then) {
+    When.onTheLaunchpad.iPressTheServicesTile();
+    Then.onTheServiceList.iSeeServices(3);
+  });
+
+  opaTest("Pressing a service opens it in a second column", function (Given, When, Then) {
+    When.onTheServiceList.iPressTheService("management");
     Then.onTheServiceDetailPage.iSeeTheTitle("management");
+    Then.onTheServiceDetailPage.iSeeTheLayout("TwoColumnsMidExpanded");
   });
 
-  opaTest("Back navigation returns to the catalogue", function (Given, When, Then) {
-    When.onTheServiceDetailPage.iPressBack();
-    Then.onTheMainPage.iSeeServices(3);
+  opaTest("Closing the column returns to the catalogue", function (Given, When, Then) {
+    When.onTheServiceDetailPage.iCloseTheColumn();
+    Then.onTheServiceDetailPage.iSeeTheLayout("OneColumn");
+    Then.onTheServiceList.iSeeServices(3);
     Then.iTeardownMyUIComponent();
   });
 });

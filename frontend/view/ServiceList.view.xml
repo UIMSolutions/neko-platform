@@ -1,0 +1,94 @@
+<mvc:View
+  controllerName="neko.platform.controller.ServiceList"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns:core="sap.ui.core"
+  xmlns:f="sap.f"
+  xmlns="sap.m">
+  <!-- Begin column: service catalogue. A row opens the service in the mid column. -->
+  <f:DynamicPage id="serviceListPage" toggleHeaderOnTitleClick="false" showFooter="false">
+    <f:title>
+      <f:DynamicPageTitle>
+        <f:heading>
+          <Title text="{i18n>servicesTitle}" wrapping="true"/>
+        </f:heading>
+        <f:snappedContent>
+          <Text text="{ServiceCount} {i18n>overview.total} · {ActiveServices} {i18n>overview.active}"/>
+        </f:snappedContent>
+        <f:actions>
+          <Button id="registerButton" text="{i18n>services.register}" type="Emphasized"
+            icon="sap-icon://add" press=".onOpenRegister"/>
+        </f:actions>
+      </f:DynamicPageTitle>
+    </f:title>
+
+    <f:header>
+      <f:DynamicPageHeader pinnable="true">
+        <HBox wrap="Wrap" renderType="Bare">
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <Label text="{i18n>overview.services}"/>
+            <ObjectNumber number="{ServiceCount}" unit="{i18n>overview.total}"/>
+          </VBox>
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <Label text="{i18n>overview.active}"/>
+            <ObjectNumber number="{ActiveServices}" state="Success"/>
+          </VBox>
+          <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+            <Label text="{i18n>overview.down}"/>
+            <ObjectNumber number="{ServicesDown}" state="{= %{ServicesDown} > 0 ? 'Error' : 'None' }"/>
+          </VBox>
+        </HBox>
+      </f:DynamicPageHeader>
+    </f:header>
+
+    <f:content>
+      <Table
+        id="servicesTable"
+        items="{path: '/Services', parameters: {$count: true, $orderby: 'Name'}}"
+        growing="true"
+        growingThreshold="20"
+        noDataText="{i18n>services.noData}"
+        sticky="ColumnHeaders,HeaderToolbar">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title id="servicesTableTitle" text="{i18n>servicesTitle}" level="H2"/>
+            <ToolbarSpacer/>
+            <SearchField id="serviceSearch" width="14rem" search=".onFilterServices"
+              placeholder="{i18n>services.search}">
+              <layoutData><OverflowToolbarLayoutData minWidth="8rem" shrinkable="true"/></layoutData>
+            </SearchField>
+            <Select id="statusFilter" change=".onFilterServices" width="10rem">
+              <core:Item key="" text="{i18n>status.all}"/>
+              <core:Item key="registered" text="{i18n>status.registered}"/>
+              <core:Item key="active" text="{i18n>status.active}"/>
+              <core:Item key="suspended" text="{i18n>status.suspended}"/>
+              <core:Item key="retired" text="{i18n>status.retired}"/>
+            </Select>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column width="14rem"><Text text="{i18n>services.name}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>services.classification}"/></Column>
+          <Column><Text text="{i18n>services.status}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>services.health}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>services.baseUrl}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation" press=".onServicePress"
+            navigated="{= %{ID} === ${ui>/selectedService} }">
+            <cells>
+              <ObjectIdentifier title="{Name}" text="{Description}"/>
+              <ObjectStatus text="{path: 'Classification', formatter: '.formatter.domainText'}"
+                state="{path: 'Classification', formatter: '.formatter.domainState'}"/>
+              <ObjectStatus text="{path: 'Status', formatter: '.formatter.serviceStatusText'}"
+                state="{path: 'Status', formatter: '.formatter.serviceStatusState'}"/>
+              <ObjectStatus text="{path: 'Health', formatter: '.formatter.healthText'}"
+                icon="{path: 'Health', formatter: '.formatter.healthIcon'}"
+                state="{path: 'Health', formatter: '.formatter.healthState'}"/>
+              <Text text="{BaseUrl}" wrapping="false"/>
+            </cells>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </f:content>
+  </f:DynamicPage>
+</mvc:View>

@@ -1,0 +1,75 @@
+<mvc:View
+  controllerName="neko.platform.controller.Shell"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns:core="sap.ui.core"
+  xmlns:f="sap.f"
+  xmlns:tnt="sap.tnt"
+  xmlns="sap.m"
+  height="100%">
+  <!--
+    Fiori 3 shell: ShellBar (header), SideNavigation (left) and a
+    FlexibleColumnLayout for list → detail → document (up to three columns).
+    The view is bound to the Overview singleton; all pages inherit it.
+  -->
+  <tnt:ToolPage id="toolPage" sideExpanded="{ui>/sideExpanded}">
+    <tnt:header>
+      <f:ShellBar
+        id="shellBar"
+        title="{i18n>appTitle}"
+        secondTitle="{path: 'Domain', formatter: '.formatter.shellSecondTitle'}"
+        homeIcon="img/logo.svg"
+        homeIconTooltip="{i18n>nav.home}"
+        showMenuButton="true"
+        showNotifications="false"
+        showProductSwitcher="false"
+        menuButtonPressed=".onMenuButtonPress"
+        homeIconPressed=".onHome"
+        avatarPressed=".onAvatarPress">
+        <f:additionalContent>
+          <Button
+            icon="sap-icon://refresh"
+            type="Transparent"
+            tooltip="{i18n>refresh}"
+            press=".onRefresh">
+            <layoutData>
+              <OverflowToolbarLayoutData priority="Low"/>
+            </layoutData>
+          </Button>
+        </f:additionalContent>
+        <f:profile>
+          <Avatar id="avatar" initials="{session>/initials}" tooltip="{session>/user}"/>
+        </f:profile>
+      </f:ShellBar>
+    </tnt:header>
+
+    <tnt:sideContent>
+      <tnt:SideNavigation
+        id="sideNavigation"
+        selectedKey="{ui>/navKey}"
+        itemSelect=".onSideNavigationSelect">
+        <tnt:NavigationList>
+          <tnt:NavigationListItem key="home" text="{i18n>nav.home}" icon="sap-icon://home"/>
+          <tnt:NavigationListItem key="services" text="{i18n>servicesTitle}" icon="sap-icon://cloud"/>
+          <tnt:NavigationListItem key="transfers" text="{i18n>transfersTitle}" icon="sap-icon://journey-arrive"/>
+        </tnt:NavigationList>
+        <tnt:fixedItem>
+          <tnt:NavigationList>
+            <tnt:NavigationListItem key="monitoring" text="{i18n>nav.monitoring}" icon="sap-icon://line-chart"
+              visible="{= !${session>/demo} }"/>
+            <tnt:NavigationListItem key="account" text="{i18n>nav.account}" icon="sap-icon://person-placeholder"
+              visible="{= !${session>/demo} }"/>
+            <tnt:NavigationListItem key="logout" text="{i18n>nav.logout}" icon="sap-icon://log"/>
+          </tnt:NavigationList>
+        </tnt:fixedItem>
+      </tnt:SideNavigation>
+    </tnt:sideContent>
+
+    <tnt:mainContents>
+      <f:FlexibleColumnLayout
+        id="fcl"
+        layout="{ui>/layout}"
+        backgroundDesign="Solid"
+        stateChange=".onStateChange"/>
+    </tnt:mainContents>
+  </tnt:ToolPage>
+</mvc:View>

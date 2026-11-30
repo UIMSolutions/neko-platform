@@ -1,0 +1,83 @@
+<mvc:View
+  controllerName="neko.platform.controller.TransferList"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns:f="sap.f"
+  xmlns="sap.m">
+  <!-- Begin column: one-way transfers of this domain. A row opens it in the mid column. -->
+  <f:DynamicPage id="transferListPage" toggleHeaderOnTitleClick="false" showFooter="false">
+    <f:title>
+      <f:DynamicPageTitle>
+        <f:heading>
+          <Title text="{i18n>transfersTitle}" wrapping="true"/>
+        </f:heading>
+        <f:snappedContent>
+          <Text text="{TransferCount} {i18n>overview.total} · {i18n>overview.rejected}: {RejectedTransfers}"/>
+        </f:snappedContent>
+        <f:actions>
+          <Button id="exportButton" text="{i18n>transfers.export}" icon="sap-icon://outbox"
+            type="Emphasized" visible="{= %{CanExport} === true }" press=".onOpenExport"/>
+          <Button id="importButton" text="{i18n>transfers.import}" icon="sap-icon://inbox"
+            visible="{= %{CanImport} === true }" press=".onOpenImport"/>
+        </f:actions>
+      </f:DynamicPageTitle>
+    </f:title>
+
+    <f:header>
+      <f:DynamicPageHeader pinnable="true">
+        <VBox>
+          <HBox wrap="Wrap" renderType="Bare">
+            <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+              <Label text="{i18n>overview.transfers}"/>
+              <ObjectNumber number="{TransferCount}" unit="{i18n>overview.total}"/>
+            </VBox>
+            <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+              <Label text="{i18n>direction.outbound}"/>
+              <ObjectNumber number="{OutboundTransfers}"/>
+            </VBox>
+            <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+              <Label text="{i18n>direction.inbound}"/>
+              <ObjectNumber number="{InboundTransfers}"/>
+            </VBox>
+            <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+              <Label text="{i18n>transferStatus.rejected}"/>
+              <ObjectNumber number="{RejectedTransfers}" state="{= %{RejectedTransfers} > 0 ? 'Error' : 'None' }"/>
+            </VBox>
+          </HBox>
+          <MessageStrip text="{i18n>transfers.rule}" type="Information" showIcon="true"/>
+        </VBox>
+      </f:DynamicPageHeader>
+    </f:header>
+
+    <f:content>
+      <Table
+        id="transfersTable"
+        items="{path: '/Transfers', parameters: {$count: true, $orderby: 'CreatedAt desc'}}"
+        growing="true"
+        growingThreshold="20"
+        noDataText="{i18n>transfers.noData}"
+        sticky="ColumnHeaders">
+        <columns>
+          <Column width="14rem"><Text text="{i18n>transfers.name}"/></Column>
+          <Column><Text text="{i18n>transfers.direction}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>transfers.route}"/></Column>
+          <Column><Text text="{i18n>transfers.status}"/></Column>
+          <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>transfers.size}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation" press=".onTransferPress"
+            navigated="{= %{ID} === ${ui>/selectedTransfer} }">
+            <cells>
+              <ObjectIdentifier title="{Name}" text="{CreatedAt}"/>
+              <ObjectStatus text="{path: 'Direction', formatter: '.formatter.directionText'}"
+                icon="{path: 'Direction', formatter: '.formatter.directionIcon'}"/>
+              <Text text="{SourceDomain} → {TargetDomain}"/>
+              <ObjectStatus text="{path: 'Status', formatter: '.formatter.transferStatusText'}"
+                state="{path: 'Status', formatter: '.formatter.transferStatusState'}"/>
+              <Text text="{path: 'Size', targetType: 'any', formatter: '.formatter.bytes'}"/>
+            </cells>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </f:content>
+  </f:DynamicPage>
+</mvc:View>

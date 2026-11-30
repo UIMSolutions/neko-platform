@@ -1,0 +1,47 @@
+<mvc:View
+  controllerName="neko.platform.controller.TransferDocument"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns:f="sap.f"
+  xmlns="sap.m">
+  <!-- End column: the sealed transfer document (REST rest/v1/transfers/{id}/package). -->
+  <f:DynamicPage id="documentPage" showFooter="false">
+    <f:title>
+      <f:DynamicPageTitle>
+        <f:heading>
+          <Title text="{i18n>transfer.document}" wrapping="true"/>
+        </f:heading>
+        <f:expandedContent>
+          <Text text="{Name} · neko-transfer/1"/>
+        </f:expandedContent>
+        <f:actions>
+          <Button icon="sap-icon://copy" tooltip="{i18n>transfer.copy}" type="Transparent" press=".onCopy"
+            enabled="{= !!${ui>/transferDocument/text} }"/>
+          <Button icon="sap-icon://download" tooltip="{i18n>transfers.download}" type="Transparent"
+            press=".onDownload"/>
+        </f:actions>
+        <f:navigationActions>
+          <OverflowToolbarButton type="Transparent" icon="sap-icon://full-screen" tooltip="{i18n>column.fullScreen}"
+            press=".onFullScreen" visible="{= !!${ui>/actionButtons/endColumn/fullScreen} }">
+            <customData><core:CustomData xmlns:core="sap.ui.core" key="column" value="endColumn"/></customData>
+          </OverflowToolbarButton>
+          <OverflowToolbarButton type="Transparent" icon="sap-icon://exit-full-screen"
+            tooltip="{i18n>column.exitFullScreen}" press=".onExitFullScreen"
+            visible="{= !!${ui>/actionButtons/endColumn/exitFullScreen} }">
+            <customData><core:CustomData xmlns:core="sap.ui.core" key="column" value="endColumn"/></customData>
+          </OverflowToolbarButton>
+          <OverflowToolbarButton type="Transparent" icon="sap-icon://decline" tooltip="{i18n>column.close}"
+            press=".onCloseColumn" visible="{= !!${ui>/actionButtons/endColumn/closeColumn} }"/>
+        </f:navigationActions>
+      </f:DynamicPageTitle>
+    </f:title>
+    <f:content>
+      <VBox busy="{ui>/transferDocument/loading}" busyIndicatorDelay="0" class="sapUiSmallMarginTop">
+        <MessageStrip text="{ui>/transferDocument/error}" type="Warning" showIcon="true"
+          visible="{= !!${ui>/transferDocument/error} }" class="sapUiSmallMarginBottom"/>
+        <TextArea value="{ui>/transferDocument/text}" editable="false" width="100%" rows="24"
+          growing="true" growingMaxLines="60" class="nekoMono"
+          visible="{= !!${ui>/transferDocument/text} }"/>
+      </VBox>
+    </f:content>
+  </f:DynamicPage>
+</mvc:View>

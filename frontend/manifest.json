@@ -1,12 +1,12 @@
 {
   "_version": "1.60.0",
-  "neko.app": {
+  "sap.app": {
     "id": "neko.platform",
     "type": "application",
     "i18n": "i18n/i18n.properties",
     "title": "{{appTitle}}",
     "description": "{{appDescription}}",
-    "applicationVersion": { "version": "1.0.0" },
+    "applicationVersion": { "version": "1.1.0" },
     "dataSources": {
       "mainService": {
         "uri": "odata/v4/platform/",
@@ -28,31 +28,35 @@
       }
     }
   },
-  "neko.ui": {
+  "sap.ui": {
     "technology": "UI5",
     "fullWidth": true,
     "deviceTypes": { "desktop": true, "tablet": true, "phone": true }
   },
-  "neko.ui5": {
+  "sap.ui5": {
     "rootView": {
       "viewName": "neko.platform.view.App",
       "type": "XML",
-      "id": "app"
+      "id": "root"
     },
     "dependencies": {
       "minUI5Version": "1.120.0",
       "libs": {
-        "neko.ui.core": {},
-        "neko.m": {},
-        "neko.f": {},
-        "neko.ui.layout": {},
-        "neko.ui.unified": {}
+        "sap.ui.core": {},
+        "sap.m": {},
+        "sap.f": {},
+        "sap.tnt": {},
+        "sap.ui.layout": {},
+        "sap.ui.unified": {}
       }
     },
     "contentDensities": { "compact": true, "cozy": true },
+    "resources": {
+      "css": [{ "uri": "css/style.css" }]
+    },
     "models": {
       "i18n": {
-        "type": "neko.ui.model.resource.ResourceModel",
+        "type": "sap.ui.model.resource.ResourceModel",
         "settings": {
           "bundleName": "neko.platform.i18n.i18n",
           "supportedLocales": ["", "en", "de"],
@@ -61,7 +65,7 @@
       },
       "": {
         "dataSource": "mainService",
-        "preload": true,
+        "preload": false,
         "settings": {
           "autoExpandSelect": true,
           "operationMode": "Server",
@@ -72,20 +76,54 @@
     },
     "routing": {
       "config": {
-        "routerClass": "neko.m.routing.Router",
+        "routerClass": "neko.platform.routing.Router",
         "type": "View",
         "viewType": "XML",
         "path": "neko.platform.view",
         "controlId": "app",
-        "controlAggregation": "pages"
+        "controlAggregation": "pages",
+        "bypassed": { "target": "launchpad" }
       },
       "routes": [
-        { "pattern": ":tab:", "name": "main", "target": "main" },
-        { "pattern": "Services/{id}", "name": "service", "target": "service" }
+        { "pattern": "login", "name": "login", "target": "login" },
+        { "pattern": "", "name": "launchpad", "target": "launchpad" },
+        { "pattern": "services", "name": "services", "target": "serviceList" },
+        { "pattern": "services/{id}/:layout:", "name": "service", "target": ["serviceList", "serviceDetail"] },
+        { "pattern": "transfers", "name": "transfers", "target": "transferList" },
+        {
+          "pattern": "transfers/{id}/document/:layout:",
+          "name": "transferDocument",
+          "target": ["transferList", "transferDetail", "transferDocument"]
+        },
+        { "pattern": "transfers/{id}/:layout:", "name": "transfer", "target": ["transferList", "transferDetail"] }
       ],
       "targets": {
-        "main": { "id": "main", "name": "Main", "level": 1 },
-        "service": { "id": "service", "name": "ServiceDetail", "level": 2 }
+        "login": { "id": "login", "name": "Login", "level": 0 },
+        "shell": { "id": "shell", "name": "Shell", "level": 1 },
+        "launchpad": {
+          "id": "launchpad", "name": "Launchpad", "parent": "shell",
+          "controlId": "fcl", "controlAggregation": "beginColumnPages", "level": 1
+        },
+        "serviceList": {
+          "id": "serviceList", "name": "ServiceList", "parent": "shell",
+          "controlId": "fcl", "controlAggregation": "beginColumnPages", "level": 2
+        },
+        "serviceDetail": {
+          "id": "serviceDetail", "name": "ServiceDetail", "parent": "shell",
+          "controlId": "fcl", "controlAggregation": "midColumnPages", "level": 3
+        },
+        "transferList": {
+          "id": "transferList", "name": "TransferList", "parent": "shell",
+          "controlId": "fcl", "controlAggregation": "beginColumnPages", "level": 2
+        },
+        "transferDetail": {
+          "id": "transferDetail", "name": "TransferDetail", "parent": "shell",
+          "controlId": "fcl", "controlAggregation": "midColumnPages", "level": 3
+        },
+        "transferDocument": {
+          "id": "transferDocument", "name": "TransferDocument", "parent": "shell",
+          "controlId": "fcl", "controlAggregation": "endColumnPages", "level": 4
+        }
       }
     }
   }

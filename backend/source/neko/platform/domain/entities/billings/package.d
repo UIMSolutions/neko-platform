@@ -13,8 +13,8 @@ module neko.platform.domain.entities.billing;
 /// entitled quota × price (a fixed monthly fee). Usage recorded for
 /// subaccounts that no longer exist is listed separately, unbilled.
 public:
-    import neko.platform.domain.entities.billing.bill;
-    import neko.platform.domain.entities.billing.subaccountbill;
-    import neko.platform.domain.entities.billing.chargeline;
-    import neko.platform.domain.entities.billing.meterrecord;
-    import neko.platform.domain.entities.billing.usagerecord;
+    import neko.platform.domain.entities.billings.bill;
+    import neko.platform.domain.entities.billings.subaccountbill;
+    import neko.platform.domain.entities.billings.chargeline;
+    import neko.platform.domain.entities.billings.meterrecord;
+    import neko.platform.domain.entities.billings.usagerecord;

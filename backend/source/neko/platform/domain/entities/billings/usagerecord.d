@@ -3,7 +3,7 @@
 * License: Subject to the terms of the Apache 2.0 license, as written in the included LICENSE.txt file.
 * Authors: Ozan Nurettin Süel (aka UI-Manufaktur UG *R.I.P*)
 *****************************************************************************************************************/
-module neko.platform.domain.entities.billing.usagerecord;
+module neko.platform.domain.entities.billings.usagerecord;
 
 import std.algorithm : any, max;
 import neko.platform.domain.entities.landscape;

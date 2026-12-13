@@ -18,16 +18,27 @@ class BanList {
   private Ban[string] bans;
   private long threshold;
   private Duration window, duration;
+  private size_t maxStrikeClients;
+  private SysTime lastSweep;
+  private bool swept;
 
-  this(long threshold, Duration duration, Duration window = 10.minutes) {
+  this(long threshold, Duration duration, Duration window = 10.minutes,
+      size_t maxStrikeClients = 50_000) {
     this.threshold = threshold;
     this.duration = duration;
     this.window = window;
+    this.maxStrikeClients = maxStrikeClients;
   }
 
   /// Count a violation; true if it caused a ban.
   bool strike(string client, SysTime now, string reason) nothrow {
     if (threshold <= 0 || client.length == 0)
+      return false;
+    sweep(now);
+    Ban existing;
+    if (isBanned(client, now, existing))
+      return false;
+    if (client !in strikes && strikes.length >= maxStrikeClients)
       return false;
     SysTime[] recent;
     auto previous = client in strikes;
@@ -45,6 +56,8 @@ class BanList {
   }
 
   void ban(string client, SysTime now, Duration length, string reason) nothrow {
+    sweep(now);
+    strikes.remove(client);
     bans[client] = Ban(client, now, now + length, reason, true);
   }
 
@@ -65,13 +78,59 @@ class BanList {
     return false;
   }
 
+  /// Periodic cleanup, including clients that never return.
+  private void sweep(SysTime now) nothrow {
+    if (swept && now >= lastSweep && now - lastSweep < 1.minutes)
+      return;
+    swept = true;
+    lastSweep = now;
+    string[] expired;
+    foreach (client, times; strikes) {
+      bool recent;
+      foreach (t; times)
+        if (now - t < window) {
+          recent = true;
+          break;
+        }
+      if (!recent)
+        expired ~= client;
+    }
+    foreach (client; expired)
+      strikes.remove(client);
+    expired = null;
+    foreach (client, entry; bans)
+      if (now >= entry.until)
+        expired ~= client;
+    foreach (client; expired)
+      bans.remove(client);
+  }
+
   /// Current bans, the newest first.
   Ban[] active(SysTime now) {
     import std.algorithm;
     import std.array;
 
+    sweep(now);
     Ban[] list = bans.byValue.filter!(b => now < b.until).array;
     list.sort!((a, b) => a.since > b.since);
     return list;
   }
+}
+
+/// Expired strikes free tracking capacity; active manual bans survive cleanup.
+unittest {
+  auto t = SysTime.fromISOExtString("2026-11-20T10:00:05Z");
+  auto list = new BanList(2, 15.minutes, 10.minutes, 1);
+  assert(!list.strike("a", t, "test"));
+  assert(!list.strike("b", t, "test"));
+  assert(list.strikes.length == 1);
+  list.ban("manual", t, 60.minutes, "operator");
+  list.ban("expired", t, 1.minutes, "operator");
+  assert(list.active(t + 11.minutes).length == 1);
+  assert(list.bans.length == 1 && list.strikes.length == 0);
+  assert(!list.strike("b", t + 11.minutes, "test"));
+  assert(list.strike("b", t + 11.minutes, "test"));
+  assert(!list.strike("manual", t + 11.minutes, "test"));
+  Ban existing;
+  assert(list.isBanned("manual", t + 11.minutes, existing) && existing.manual);
 }

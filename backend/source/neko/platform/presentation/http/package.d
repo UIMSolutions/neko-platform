@@ -24,8 +24,39 @@ import neko.platform.infrastructure;
 
 @safe:
 
-/// The caller of a request (bearer token or X-User-Id header).
+/// Build an identity exclusively from already verified claims.
+private bool verifiedIdentity(ref JSONValue claims, out RequestIdentity identity) {
+  if (claims.type != JSONType.object)
+    return false;
+  auto subject = "sub" in claims;
+  if (subject is null || subject.type != JSONType.string ||
+      subject.str.length == 0 || subject.str.length > 512)
+    return false;
+  identity.user = subject.str;
+  identity.fromToken = true;
+  if (auto scopes = "scope" in claims)
+    if (scopes.type == JSONType.array)
+      foreach (entry; (() @trusted => scopes.array.dup)())
+        if (entry.type == JSONType.string)
+          identity.scopes ~= entry.str;
+  return true;
+}
+
+/// The caller of a request; verified mode uses only server-side context.
 RequestIdentity identityOf(scope HTTPServerRequest req) {
+  if (req.contextValue("neko.authenticationMode") == "verified-jwt") {
+    RequestIdentity identity;
+    auto cached = req.contextValue("neko.verifiedClaims");
+    if (cached.length) {
+      import std.json : parseJSON;
+      try {
+        auto claims = parseJSON(cached);
+        if (verifiedIdentity(claims, identity))
+          return identity;
+      } catch (Exception) {}
+    }
+    return RequestIdentity.init;
+  }
   return resolveIdentity(req.headers.get("Authorization", ""), req.headers.get("X-User-Id", ""));
 }
 
@@ -86,6 +117,8 @@ class SecurityMiddleware {
     // In verified mode, authenticate every API request before legacy identity
     // extraction can run. Never trust a client-supplied identity header.
     if (api && verifiedJwt) {
+      req.setContextValue("neko.authenticationMode", "verified-jwt");
+      req.setContextValue("neko.verifiedClaims", "");
       auto authorization = req.headers.get("Authorization", "");
       JSONValue claims;
       if (!authorization.startsWith("Bearer ") ||
@@ -95,19 +128,24 @@ class SecurityMiddleware {
         writeError(res, 401, "Unauthorized", "A valid bearer token is required");
         return;
       }
+      RequestIdentity identity;
+      if (!verifiedIdentity(claims, identity)) {
+        res.headers["WWW-Authenticate"] = "Bearer";
+        writeError(res, 401, "Unauthorized", "A valid subject is required");
+        return;
+      }
       // The exact configured scope is required, not a suffix match.
       if (!req.method.among(HTTPMethod.GET, HTTPMethod.HEAD, HTTPMethod.OPTIONS)) {
         bool allowed;
-        if (auto scopes = "scope" in claims)
-          if (scopes.type == JSONType.array)
-            foreach (entry; (() @trusted => scopes.array.dup)())
-              if (entry.type == JSONType.string && entry.str == adminScope)
-                allowed = true;
+        foreach (entry; identity.scopes)
+          if (entry == adminScope)
+            allowed = true;
         if (!allowed) {
           writeError(res, 403, "Forbidden", "The configured admin scope is required");
           return;
         }
       }
+      req.setContextValue("neko.verifiedClaims", claims.toString());
       return;
     }
     if (api && enforceScopes && !req.method.among(HTTPMethod.GET, HTTPMethod.HEAD, HTTPMethod.OPTIONS)) {
@@ -143,4 +181,17 @@ class Health_Controller {
     body["canImport"] = domain.canImport;
     res.writeJsonBody(body);
   }
+}
+
+unittest {
+  import std.json : parseJSON;
+  RequestIdentity identity;
+  auto claims = parseJSON(`{"sub":"stable-id","user_name":"display-name","scope":["neko.Admin"]}`);
+  assert(verifiedIdentity(claims, identity));
+  assert(identity.user == "stable-id" && identity.fromToken);
+  assert(identity.scopes == ["neko.Admin"]);
+  claims = parseJSON(`{"user_name":"unverified-fallback"}`);
+  assert(!verifiedIdentity(claims, identity));
+  claims = parseJSON(`{"sub":""}`);
+  assert(!verifiedIdentity(claims, identity));
 }

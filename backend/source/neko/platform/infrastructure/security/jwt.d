@@ -28,6 +28,7 @@ private extern(C) nothrow @nogc {
 /// Claims are returned only after all checks succeed.
 bool verifyRs256(string token, string publicKeyPem, string issuer,
     string audience, long now, out JSONValue claims) {
+  claims = JSONValue.init;
   if (token.length > 32_768 || publicKeyPem.length == 0 ||
       publicKeyPem.length > 32_768 || issuer.length == 0 ||
       audience.length == 0 || now < 0)
@@ -120,15 +121,8 @@ private bool verifySignature(string pem, string data, const(ubyte)[] sig) @trust
 }
 
 unittest {
-  enum pem = "-----BEGIN PUBLIC KEY-----\n"
-    ~ "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAq2VvDapX982lXT4c44oz\n"
-    ~ "lj4mczCWMODftSsHGCVud6a75W3fr3J/Fjef8f9ImFUV2ZFe++6pZpf9vrfA/qHn\n"
-    ~ "yLP+3Tj4yKMXxCu7M/LB8r2/hjIrRj9l6b2BD9ilRP7m2YtODiNdUtO+iyctMQTF\n"
-    ~ "Ngvg4JrjsQ8dB/TZHkJ10c/VSDHEg6pNSFPfAtjwKGcEYd4du1YxRbWKfoD+gZuF\n"
-    ~ "1+1ocGbGyZyisULcn4W6IlG1x+fBuyrvOrb8mPo4gPxiuPSDz3ZW0dp1TQF1S91M\n"
-    ~ "jQkDF3zMbSGn0KhrAWXLnbhmIYAL7gNsx+ZwxbgwN36dmUqzBlbNhC2quhXw6/Ur\n"
-    ~ "gQIDAQAB\n-----END PUBLIC KEY-----\n";
-  enum token = "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2lzc3Vlci5leGFtcGxlIiwiYXVkIjoibmVrbyIsInN1YiI6ImFsaWNlIiwiZXhwIjoyMDAwMDAwMDAwLCJuYmYiOjE5MDAwMDAwMDB9.mEXf5AXf9Axe2gy65cJA6C0JTEtHjnrjC2u8oBnAWTm0YrJZMkrCEZJmiaAntda4RyGQ29uXfdyHm0vk0YZS_edMvnDV2BJLLgVSgziL40wZbY4To4kFSXNhJsZ51IDPtq951vKNYcz7bJIJkaqQPiXWIxHp6YSJSxTdEsAQLdKAVk_ul0j5Dz3sHHuvqgZu5L8-qahsDDvbA5xpQQscEwk8cxQYnhweUnRvbfQ7r7oxoq6LdCAfwij9bc2CcwZvse7wRDMb8v-dHR_lM_fvEv-f87yN4lZlMOb1x9HLN0BHaNjA8oojocSNxMMbXq1Fm29qAXSG44nSoAccXDmnMQ";
+  enum pem = "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1QucQMNvHIqZorAaIUsP\ny+EyWPUpvG9C7m7EPgiQwkkntVgEafl25lyr5Nmll7HZLjaqdJNvKu5lM3V0SurW\npQt7FVbTZCpAbutLjdt26+r+EtQejbUB5uhDydYY7WhrgHFfLL/0sU+UPYMMGas/\nMazYcl0Rx79RY31jeUCZYlB7qTnoxsq0XF+5GrhTilU+y5317yyiGheTC7SSd75U\nQxe3SR8ma1VTmv/tV90B1YHVu6afcTkICvYeeWmTnny9pEieW62XK1DJpao38RFh\njb20d968Lv6lYAf3to+Nv64eq8w39L6+EAVQacmtb4zvWJisWuw2Y68IxouL1lD6\nYQIDAQAB\n-----END PUBLIC KEY-----\n";
+  enum token = "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2lzc3Vlci5leGFtcGxlIiwiYXVkIjoibmVrbyIsInN1YiI6ImFsaWNlIiwiZXhwIjoyMDAwMDAwMDAwLCJuYmYiOjE5MDAwMDAwMDB9.cMvqeKO6hzYzYfyXHTFw7q3vn_585IQop3WPI9LdOAhFK8wTfY0RXardgJ-dwaFiivsVuY1Oz-F3nAiElBIIMtRnwJmUIUcHurvU0kDMPdiGceR5eTOLjm6jixav2ubDXodlVChF41fB2AE2ZECMfguHg6AUIWf97PeFzrNbyYA-eX129BLB_LTSQ0KwmmEaB--AnWchIxEW6YlHrtAfNqUWb5oFJl-HvTa2-x0kSAkIq2LeanO34ZTMnyhJkXumB89wuEiS5PjWKlUHhUXBZvUpdF5XDWfAJeRZJvqETWxxPpx1GUtTKvisTtIp3nVyL_Cuo-hlXWK_t7u97NMgnQ";
   enum issuer = "https://issuer.example";
   enum now = 1_950_000_000L;
   JSONValue claims;

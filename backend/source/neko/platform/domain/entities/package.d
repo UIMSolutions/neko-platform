@@ -15,6 +15,7 @@ public:
   import neko.platform.domain.entities.globalaccounts;
   import neko.platform.domain.entities.transfer;
   import neko.platform.domain.entities.recovery;
+  import neko.platform.domain.entities.recoveryplan;
   import neko.platform.domain.entities.role;
   import neko.platform.domain.entities.rolecollection;
   import neko.platform.domain.entities.service;

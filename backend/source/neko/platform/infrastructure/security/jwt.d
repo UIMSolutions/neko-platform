@@ -63,7 +63,7 @@ bool verifyRs256(string token, string publicKeyPem, string issuer,
     if (aud.type == JSONType.string)
       validAudience = aud.str == audience;
     else if (aud.type == JSONType.array) {
-      foreach (item; aud.array) {
+      foreach (item; (() @trusted => aud.array.dup)()) {
         if (item.type != JSONType.string)
           return false;
         if (item.str == audience)
@@ -121,8 +121,8 @@ private bool verifySignature(string pem, string data, const(ubyte)[] sig) @trust
 }
 
 unittest {
-  enum pem = "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1QucQMNvHIqZorAaIUsP\ny+EyWPUpvG9C7m7EPgiQwkkntVgEafl25lyr5Nmll7HZLjaqdJNvKu5lM3V0SurW\npQt7FVbTZCpAbutLjdt26+r+EtQejbUB5uhDydYY7WhrgHFfLL/0sU+UPYMMGas/\nMazYcl0Rx79RY31jeUCZYlB7qTnoxsq0XF+5GrhTilU+y5317yyiGheTC7SSd75U\nQxe3SR8ma1VTmv/tV90B1YHVu6afcTkICvYeeWmTnny9pEieW62XK1DJpao38RFh\njb20d968Lv6lYAf3to+Nv64eq8w39L6+EAVQacmtb4zvWJisWuw2Y68IxouL1lD6\nYQIDAQAB\n-----END PUBLIC KEY-----\n";
-  enum token = "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2lzc3Vlci5leGFtcGxlIiwiYXVkIjoibmVrbyIsInN1YiI6ImFsaWNlIiwiZXhwIjoyMDAwMDAwMDAwLCJuYmYiOjE5MDAwMDAwMDB9.cMvqeKO6hzYzYfyXHTFw7q3vn_585IQop3WPI9LdOAhFK8wTfY0RXardgJ-dwaFiivsVuY1Oz-F3nAiElBIIMtRnwJmUIUcHurvU0kDMPdiGceR5eTOLjm6jixav2ubDXodlVChF41fB2AE2ZECMfguHg6AUIWf97PeFzrNbyYA-eX129BLB_LTSQ0KwmmEaB--AnWchIxEW6YlHrtAfNqUWb5oFJl-HvTa2-x0kSAkIq2LeanO34ZTMnyhJkXumB89wuEiS5PjWKlUHhUXBZvUpdF5XDWfAJeRZJvqETWxxPpx1GUtTKvisTtIp3nVyL_Cuo-hlXWK_t7u97NMgnQ";
+  enum pem = "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtMgg6mV4FB/TG9VNItiM\nAsnFEv51F8LIAW56ayd+1XPL5/xaqGg80AXf7S2eNoMipgHX9G7yzmF5yE35oSTV\nVQakaC36rb4hgh4PCCUJ1xAQ4J4orYc6hK0TUiNwDrh35nPYQQY15ZCnEv3Be261\nMYzJQU6I3LC4zE6G2LBEhRbilOps70nOE9tk0ycKl3ldqLbgw2sPbYiOr3PUNV5R\neCEzhJgfg+ZgZczfjRPJKMvHyYTkmy68RoArsUP8ATO7WSUg7tuena3qbCljIBWw\nJ6gfNObYG8lFfXx5DAoqnRmCrtLzWirylELz5urc/bmpKcxrqXMtghOFyq2lU3BF\njQIDAQAB\n-----END PUBLIC KEY-----\n";
+  enum token = "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2lzc3Vlci5leGFtcGxlIiwiYXVkIjoibmVrbyIsInN1YiI6ImFsaWNlIiwiZXhwIjoyMDAwMDAwMDAwLCJuYmYiOjE5MDAwMDAwMDB9.GnJyRKXRHLLoJBZm4of9BXGStnfj255lonrD0lt8BAvwBRVqIT-x-fPJjDbk9OTnmy1BO4qGCnlmwAWJmUKwzabbBZR_j-_vpnk1p4nVBfkpoYUc2aDibI56BDiyU_8dyI0R-EO7TeMJzSvnv4-cf1kfS4oNowjUUTgbtgeNs8jgeTV2Tun2EJME7UY0bI5w0ItVP4H9R7mQidSLbp18QKxYpWSKCYiIHhlk0Dw6Yv1J6Dnn7UApZqmDx09hVTgGTw2j1Tg4cDrc2hDyPSIejbXdlgovcViqistBYA0jR0JdEPfpg9Pw-F_8IEIeaK7DHCsBAoLlPHLMpZRO30xbxw";
   enum issuer = "https://issuer.example";
   enum now = 1_950_000_000L;
   JSONValue claims;

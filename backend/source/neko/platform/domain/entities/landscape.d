@@ -49,6 +49,10 @@ import neko.platform.domain.enumerations.security : SecurityDomain;
 import neko.platform.domain.exceptions;
 import neko.platform.domain.entities;
 
+public import neko.platform.domain.entities.rolecollection : RoleCollection;
+import neko.platform.domain.entities.rolecollection : copyAll;
+import neko.platform.domain.entities.recoveryplan : RecoveryPlan;
+
 @safe:
 
 enum maxDirectoryDepth = 5;

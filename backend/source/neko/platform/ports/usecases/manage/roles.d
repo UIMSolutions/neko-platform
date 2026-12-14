@@ -9,7 +9,8 @@ module neko.platform.ports.usecases.manage.roles;
 
 import neko.platform.application.dtos;
 import neko.platform.domain.entities.iprule : NetworkDecision, RequestArea;
-import neko.platform.domain.entities.landscape : Landscape, RoleCollection, ServicePlan;
+import neko.platform.domain.entities.landscape : Landscape, ServicePlan;
+import neko.platform.domain.entities.rolecollection : RoleCollection;
 
 @safe:
 

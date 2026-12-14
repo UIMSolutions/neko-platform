@@ -9,7 +9,7 @@ import std.algorithm : canFind, startsWith;
 import std.conv : to;
 import std.datetime.systime : SysTime;
 import std.string : strip, toLower;
-import neko.platform.domain.entities;
+import neko.platform.domain.entities.recovery : RecoveryStrategy, RecoveryEvent, maxRecoveryHistory;
 import neko.platform.domain.enumerations.security : SecurityDomain;
 import neko.platform.domain.exceptions;
 

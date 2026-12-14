@@ -35,6 +35,8 @@ import neko.platform.domain.entities.recoveryplan : RecoveryPlan;
 import neko.platform.domain.enumerations.security : SecurityDomain;
 import neko.platform.domain.exceptions;
 
+public import neko.platform.domain.entities.recoveryplan : RecoveryPlan;
+
 @safe:
 
 /// History entries kept per subaccount.

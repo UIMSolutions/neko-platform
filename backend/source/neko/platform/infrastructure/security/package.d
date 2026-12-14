@@ -44,8 +44,11 @@ struct RequestIdentity {
 Json decodeJwtClaims(string token) {
   import std.array : split;
 
+  // Bound allocation and parsing work before decoding untrusted input.
+  if (token.length > 32_768)
+    return Json.undefined;
   auto parts = token.split(".");
-  if (parts.length != 3)
+  if (parts.length != 3 || parts[0].length == 0 || parts[1].length == 0 || parts[2].length == 0)
     return Json.undefined;
   try {
     auto bytes = Base64URLNoPadding.decode(parts[1].stripRight("="));
@@ -74,7 +77,8 @@ RequestIdentity resolveIdentity(string authorization, string userHeader) {
               identity.scopes ~= s.get!string;
     }
   }
-  if (!identity.fromToken && userHeader.strip.length > 0)
+  // An invalid bearer credential must never fall back to a user header.
+  if (authorization.strip.length == 0 && userHeader.strip.length > 0)
     identity.user = userHeader.strip;
   return identity;
 }
@@ -89,4 +93,9 @@ unittest {
   auto header = resolveIdentity("", "bob");
   assert(!header.fromToken && header.user == "bob" && !header.hasScope("Admin"));
   assert(resolveIdentity("Bearer garbage", "").user == "anonymous");
+  assert(resolveIdentity("Bearer garbage", "bob").user == "anonymous");
+  assert(resolveIdentity("Basic abc", "bob").user == "anonymous");
+  assert(decodeJwtClaims("header." ~ payload.idup ~ ".").type == Json.Type.undefined);
+  import std.array : replicate;
+  assert(decodeJwtClaims("a".replicate(32_769)).type == Json.Type.undefined);
 }

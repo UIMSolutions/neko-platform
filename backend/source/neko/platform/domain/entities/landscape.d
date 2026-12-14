@@ -51,6 +51,10 @@ import neko.platform.domain.entities;
 import neko.platform.domain.entities.rolecollection : RoleCollection, copyAll;
 import neko.platform.domain.entities.recoveryplan : RecoveryPlan;
 
+public import neko.platform.domain.entities.rolecollection : RoleCollection;
+import neko.platform.domain.entities.rolecollection : copyAll;
+import neko.platform.domain.entities.recoveryplan : RecoveryPlan;
+
 @safe:
 
 enum maxDirectoryDepth = 5;

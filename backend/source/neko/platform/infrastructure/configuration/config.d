@@ -52,6 +52,10 @@ struct PlatformConfig {
   /// Require the XSUAA admin scope (…<adminScope>) for modifying requests.
   bool enforceScopes = false;
   string adminScope = "Admin";
+  string authenticationMode = "trusted-router";
+  string jwtIssuer;
+  string jwtAudience;
+  string jwtPublicKeyPem;
   /// Health probe interval of the background worker (0 = off).
   int healthCheckIntervalSeconds = 0;
   int healthTimeoutSeconds = 5;
@@ -117,6 +121,10 @@ struct PlatformConfig {
     str("restPath", restPath);
     str("odataPath", odataPath);
     str("adminScope", adminScope);
+    str("authenticationMode", authenticationMode);
+    str("jwtIssuer", jwtIssuer);
+    str("jwtAudience", jwtAudience);
+    str("jwtPublicKeyPem", jwtPublicKeyPem);
     str("adminUser", adminUser);
     str("adminPassword", adminPassword);
     str("logDir", logDir);
@@ -169,6 +177,11 @@ struct PlatformConfig {
 
   /// Reject inconsistent settings early (at start-up, not at first request).
   void validate() const {
+    if (authenticationMode != "trusted-router" && authenticationMode != "verified-jwt")
+      throw new Exception("Unknown authenticationMode");
+    if (authenticationMode == "verified-jwt" &&
+        (!jwtIssuer.length || !jwtAudience.length || !jwtPublicKeyPem.length || !enforceScopes))
+      throw new Exception("verified-jwt requires issuer, audience, public key and enforceScopes");
     if (transport != "tcp" && transport != "unix")
       throw new Exception("transport must be 'tcp' or 'unix', not '" ~ transport ~ "'");
     if (storage != "file" && storage != "memory")
@@ -272,6 +285,7 @@ struct PlatformConfig {
     j["restPath"] = restPath;
     j["odataPath"] = odataPath;
     j["enforceScopes"] = enforceScopes;
+    j["authenticationMode"] = authenticationMode;
     j["healthCheckIntervalSeconds"] = healthCheckIntervalSeconds;
     j["maxPayloadBytes"] = maxPayloadBytes;
     j["adminUser"] = adminUser; // the password is never shown
@@ -315,6 +329,8 @@ PlatformConfig loadConfig(SecurityDomain domain) {
     ["NEKO_TRANSPORT", "transport"], ["NEKO_UNIX_SOCKET", "unixSocketPath"],
     ["NEKO_LOG_LEVEL", "logLevel"], ["NEKO_STORAGE", "storage"], ["NEKO_DATA_DIR", "dataDir"],
     ["NEKO_FRONTEND_DIR", "frontendDir"], ["NEKO_ENFORCE_SCOPES", "enforceScopes"],
+    ["NEKO_AUTHENTICATION_MODE", "authenticationMode"], ["NEKO_JWT_ISSUER", "jwtIssuer"],
+    ["NEKO_JWT_AUDIENCE", "jwtAudience"], ["NEKO_JWT_PUBLIC_KEY_PEM", "jwtPublicKeyPem"],
     ["NEKO_ADMIN_SCOPE", "adminScope"], ["NEKO_HEALTH_INTERVAL", "healthCheckIntervalSeconds"],
     ["NEKO_HEALTH_TIMEOUT", "healthTimeoutSeconds"], ["NEKO_MAX_PAYLOAD", "maxPayloadBytes"],
     ["NEKO_ADMIN_USER", "adminUser"], ["NEKO_ADMIN_PASSWORD", "adminPassword"],

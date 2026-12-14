@@ -12,6 +12,9 @@ public import neko.platform.presentation.http.monitor;
 public import neko.platform.presentation.http.firewall;
 
 import std.algorithm : among, startsWith;
+import std.datetime.systime : Clock;
+import std.json : JSONValue, JSONType;
+import neko.platform.infrastructure.security.jwt : verifyRs256;
 import vibe.http.router : URLRouter;
 import vibe.http.server : HTTPServerRequest, HTTPServerResponse;
 import vibe.http.common : HTTPMethod;
@@ -42,11 +45,17 @@ class SecurityMiddleware {
   private string[] apiPrefixes;
   private bool enforceScopes;
   private string adminScope;
+  private bool verifiedJwt;
+  private string jwtIssuer, jwtAudience, jwtPublicKeyPem;
 
   this(const PlatformConfig config) {
     apiPrefixes = [config.restPath, config.odataPath, "/api/"];
     enforceScopes = config.enforceScopes;
     adminScope = config.adminScope;
+    verifiedJwt = config.authenticationMode == "verified-jwt";
+    jwtIssuer = config.jwtIssuer;
+    jwtAudience = config.jwtAudience;
+    jwtPublicKeyPem = config.jwtPublicKeyPem;
   }
 
   void registerRoutes(URLRouter router) {
@@ -74,6 +83,33 @@ class SecurityMiddleware {
     if (api)
       res.headers["Cache-Control"] = "no-store";
 
+    // In verified mode, authenticate every API request before legacy identity
+    // extraction can run. Never trust a client-supplied identity header.
+    if (api && verifiedJwt) {
+      auto authorization = req.headers.get("Authorization", "");
+      JSONValue claims;
+      if (!authorization.startsWith("Bearer ") ||
+          !verifyRs256(authorization[7 .. $], jwtPublicKeyPem, jwtIssuer,
+            jwtAudience, Clock.currTime.toUnixTime(), claims)) {
+        res.headers["WWW-Authenticate"] = "Bearer";
+        writeError(res, 401, "Unauthorized", "A valid bearer token is required");
+        return;
+      }
+      // The exact configured scope is required, not a suffix match.
+      if (!req.method.among(HTTPMethod.GET, HTTPMethod.HEAD, HTTPMethod.OPTIONS)) {
+        bool allowed;
+        if (auto scopes = "scope" in claims)
+          if (scopes.type == JSONType.array)
+            foreach (entry; (() @trusted => scopes.array.dup)())
+              if (entry.type == JSONType.string && entry.str == adminScope)
+                allowed = true;
+        if (!allowed) {
+          writeError(res, 403, "Forbidden", "The configured admin scope is required");
+          return;
+        }
+      }
+      return;
+    }
     if (api && enforceScopes && !req.method.among(HTTPMethod.GET, HTTPMethod.HEAD, HTTPMethod.OPTIONS)) {
       auto identity = identityOf(req);
       if (!identity.hasScope(adminScope))

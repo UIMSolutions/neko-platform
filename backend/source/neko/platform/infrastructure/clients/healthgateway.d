@@ -10,9 +10,8 @@ import core.time : seconds;
 import vibe.core.log : logDebug;
 import vibe.d;
 import uim.jsons;
-import uim.service;
 import neko.platform.domain.enumerations : HealthState;
-import neko.platform.ports.gateways;
+import neko.platform.ports.gateways.servicehealth : IServiceHealthGateway;
 
 @safe:
 

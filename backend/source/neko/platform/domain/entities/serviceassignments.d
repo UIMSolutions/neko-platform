@@ -129,7 +129,8 @@ string[] plansWithoutService(const Landscape l) pure {
 ///
 unittest {
   import std.datetime.systime : SysTime;
-  import neko.platform.domain.entities.landscape : RoleCollection, defaultPlans;
+  import neko.platform.domain.entities.landscape : defaultPlans;
+  import neko.platform.domain.entities.rolecollection : RoleCollection;
 
   auto all = serviceKeys();
   assert(all.canFind("files") && all.canFind("landscape") && !all.canFind("sites"));

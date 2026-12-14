@@ -24,3 +24,6 @@ Neko may directly use stable Foundation primitives where necessary. Foundation m
 - JSON document read-modify-write needs concurrency and durability tests before replacing persistence adapters.
 
 No claim of production readiness or security accreditation is made by this baseline.
+
+## Subpackage pilot
+The next change replaces the aggregate dependency with oop, service and jsons at the existing version constraint. At tag v26.11.3, service depends on errors, core and oop; errors depends on jsons and oop; oop depends on core. Keep the existing public umbrella imports until a complete symbol audit and successful compilation demonstrate that removing them is safe. The lockfile version remains unchanged; validate actual DUB resolution and all domain builds in CI before merging. Foundation remains deferred until a compatible versioned release exists.

@@ -48,6 +48,8 @@ import neko.platform.domain.enumerations.rights : accessRights;
 import neko.platform.domain.enumerations.security : SecurityDomain;
 import neko.platform.domain.exceptions;
 import neko.platform.domain.entities;
+import neko.platform.domain.entities.rolecollection : RoleCollection, copyAll;
+import neko.platform.domain.entities.recoveryplan : RecoveryPlan;
 
 @safe:
 

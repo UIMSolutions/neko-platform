@@ -31,6 +31,7 @@ import std.conv : to;
 import std.datetime.systime : SysTime;
 import std.string : strip, toLower;
 import neko.platform.domain.entities.landscape : RegionInfo, Stage, Subaccount, isProduction, tryRegion;
+import neko.platform.domain.entities.recoveryplan : RecoveryPlan;
 import neko.platform.domain.enumerations.security : SecurityDomain;
 import neko.platform.domain.exceptions;
 

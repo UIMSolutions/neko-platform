@@ -33,7 +33,7 @@ struct RoleCollection {
   }
 }
 
-private RoleCollection[] copyAll(const(RoleCollection)[] list) pure nothrow {
+package RoleCollection[] copyAll(const(RoleCollection)[] list) pure nothrow {
   RoleCollection[] r;
   foreach (x; list)
     r ~= x.copy;

@@ -29,8 +29,8 @@ component diagrams) · [backend/docs/api.md](backend/docs/api.md) (API reference
 Requirements: `dmd` or `ldc2`, `dub`; for the UI additionally Node.js ≥ 20.
 
 ```bash
-dub build --config=open            # → backend/build/platform-open
-./backend/build/platform-open      # http://127.0.0.1:8080
+dub build --config=open            # → build/platform-open
+./build/platform-open      # http://127.0.0.1:8080
 ```
 
 | URL | What |

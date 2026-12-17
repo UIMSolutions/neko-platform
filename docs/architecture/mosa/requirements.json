@@ -1,0 +1,413 @@
+{
+  "specification": "neko-mosa",
+  "version": "0.1.0",
+  "status": "proposed",
+  "requirements": [
+    {
+      "id": "ARC-001",
+      "level": "MUST",
+      "statement": "Define component responsibility",
+      "acceptance": "Review responsibility and scope",
+      "owner": "component-owner"
+    },
+    {
+      "id": "ARC-002",
+      "level": "MUST",
+      "statement": "Separate domain logic from infrastructure and UI",
+      "acceptance": "Dependency architecture test",
+      "owner": "component-owner"
+    },
+    {
+      "id": "ARC-003",
+      "level": "MUST",
+      "statement": "Document dependencies",
+      "acceptance": "Compare declared and actual dependencies",
+      "owner": "component-owner"
+    },
+    {
+      "id": "ARC-004",
+      "level": "MUST",
+      "statement": "Prohibit component dependency cycles",
+      "acceptance": "Graph cycle test",
+      "owner": "component-owner"
+    },
+    {
+      "id": "ARC-005",
+      "level": "SHOULD",
+      "statement": "Use clean hexagonal architecture",
+      "acceptance": "Architecture review",
+      "owner": "component-owner"
+    },
+    {
+      "id": "ARC-006",
+      "level": "MUST",
+      "statement": "Enable independent component tests",
+      "acceptance": "Execute isolated tests",
+      "owner": "component-owner"
+    },
+    {
+      "id": "ARC-007",
+      "level": "SHOULD",
+      "statement": "Enable independent upgrades",
+      "acceptance": "Upgrade compatibility test",
+      "owner": "component-owner"
+    },
+    {
+      "id": "ARC-008",
+      "level": "MUST",
+      "statement": "Allow language-independent integration",
+      "acceptance": "External client contract test",
+      "owner": "component-owner"
+    },
+    {
+      "id": "INT-001",
+      "level": "MUST",
+      "statement": "Version external interface contracts",
+      "acceptance": "Inspect versioned contracts",
+      "owner": "component-owner"
+    },
+    {
+      "id": "INT-002",
+      "level": "MUST",
+      "statement": "Document exchanged data formats",
+      "acceptance": "Review schema and examples",
+      "owner": "component-owner"
+    },
+    {
+      "id": "INT-003",
+      "level": "MUST",
+      "statement": "Use new major versions for breaking changes",
+      "acceptance": "Compare released contracts",
+      "owner": "component-owner"
+    },
+    {
+      "id": "INT-004",
+      "level": "SHOULD",
+      "statement": "Describe REST interfaces with OpenAPI",
+      "acceptance": "Validate OpenAPI document",
+      "owner": "component-owner"
+    },
+    {
+      "id": "INT-005",
+      "level": "SHOULD",
+      "statement": "Support OData V4 for suitable business interfaces",
+      "acceptance": "OData contract test",
+      "owner": "component-owner"
+    },
+    {
+      "id": "INT-006",
+      "level": "SHOULD",
+      "statement": "Use CloudEvents for event exchange",
+      "acceptance": "Validate event envelope",
+      "owner": "component-owner"
+    },
+    {
+      "id": "INT-007",
+      "level": "MUST",
+      "statement": "Automate interface contract tests",
+      "acceptance": "Execute provider and consumer tests",
+      "owner": "component-owner"
+    },
+    {
+      "id": "INT-008",
+      "level": "MUST",
+      "statement": "Avoid implementation-language coupling",
+      "acceptance": "Test independent client",
+      "owner": "component-owner"
+    },
+    {
+      "id": "DAT-001",
+      "level": "MUST",
+      "statement": "Assign ownership to business entities",
+      "acceptance": "Review ownership catalog",
+      "owner": "data-owner"
+    },
+    {
+      "id": "DAT-002",
+      "level": "MUST",
+      "statement": "Support complete business data export",
+      "acceptance": "Export and reconcile data",
+      "owner": "data-owner"
+    },
+    {
+      "id": "DAT-003",
+      "level": "MUST",
+      "statement": "Document schemas and formats",
+      "acceptance": "Validate data contract",
+      "owner": "data-owner"
+    },
+    {
+      "id": "DAT-004",
+      "level": "MUST",
+      "statement": "Make migrations reproducible",
+      "acceptance": "Repeat migration on reference data",
+      "owner": "data-owner"
+    },
+    {
+      "id": "DAT-005",
+      "level": "SHOULD",
+      "statement": "Reuse suitable domain models",
+      "acceptance": "Review model reuse",
+      "owner": "data-owner"
+    },
+    {
+      "id": "DAT-006",
+      "level": "MUST",
+      "statement": "Isolate database specifics from domain logic",
+      "acceptance": "Test alternative repository adapter",
+      "owner": "data-owner"
+    },
+    {
+      "id": "DAT-007",
+      "level": "MUST",
+      "statement": "Respect classification and protection needs",
+      "acceptance": "Review approved data handling",
+      "owner": "data-owner"
+    },
+    {
+      "id": "DAT-008",
+      "level": "MUST",
+      "statement": "Preserve integrity during synchronization",
+      "acceptance": "Test synchronization and reconciliation",
+      "owner": "data-owner"
+    },
+    {
+      "id": "RUN-001",
+      "level": "MUST",
+      "statement": "Provide OCI artifacts for server applications",
+      "acceptance": "Run OCI artifact",
+      "owner": "component-owner"
+    },
+    {
+      "id": "RUN-002",
+      "level": "MUST",
+      "statement": "Separate configuration from code",
+      "acceptance": "Deploy same artifact with changed configuration",
+      "owner": "component-owner"
+    },
+    {
+      "id": "RUN-003",
+      "level": "MUST",
+      "statement": "Disclose mandatory cloud dependencies",
+      "acceptance": "Review dependency inventory",
+      "owner": "component-owner"
+    },
+    {
+      "id": "RUN-004",
+      "level": "SHOULD",
+      "statement": "Support Linux amd64 and arm64",
+      "acceptance": "Execute architecture build matrix",
+      "owner": "component-owner"
+    },
+    {
+      "id": "RUN-005",
+      "level": "SHOULD",
+      "statement": "Support deployment without Kubernetes",
+      "acceptance": "Run alternative deployment",
+      "owner": "component-owner"
+    },
+    {
+      "id": "RUN-006",
+      "level": "MUST",
+      "statement": "Declare operational dependencies in machine-readable form",
+      "acceptance": "Compare manifest and deployment",
+      "owner": "component-owner"
+    },
+    {
+      "id": "RUN-007",
+      "level": "SHOULD",
+      "statement": "Support offline artifact provisioning",
+      "acceptance": "Install from local artifact store",
+      "owner": "component-owner"
+    },
+    {
+      "id": "RUN-008",
+      "level": "MUST",
+      "statement": "Define health checks",
+      "acceptance": "Exercise healthy and unhealthy states",
+      "owner": "component-owner"
+    },
+    {
+      "id": "SEC-001",
+      "level": "MUST",
+      "statement": "Authenticate and authorize access",
+      "acceptance": "Positive and negative access tests",
+      "owner": "security"
+    },
+    {
+      "id": "SEC-002",
+      "level": "MUST",
+      "statement": "Enforce least privilege",
+      "acceptance": "Review permissions and negative tests",
+      "owner": "security"
+    },
+    {
+      "id": "SEC-003",
+      "level": "MUST",
+      "statement": "Make security events auditable",
+      "acceptance": "Verify protected audit records",
+      "owner": "security"
+    },
+    {
+      "id": "SEC-004",
+      "level": "MUST",
+      "statement": "Keep secrets outside source code",
+      "acceptance": "Secret scan and deployment review",
+      "owner": "security"
+    },
+    {
+      "id": "SEC-005",
+      "level": "MUST",
+      "statement": "Supply SBOM",
+      "acceptance": "Validate release SBOM",
+      "owner": "security"
+    },
+    {
+      "id": "SEC-006",
+      "level": "MUST",
+      "statement": "Provide verifiable artifact integrity",
+      "acceptance": "Verify digest and provenance",
+      "owner": "security"
+    },
+    {
+      "id": "SEC-007",
+      "level": "MUST",
+      "statement": "Allow security updates independently of feature changes",
+      "acceptance": "Patch release review",
+      "owner": "security"
+    },
+    {
+      "id": "SEC-008",
+      "level": "SHOULD",
+      "statement": "Support replaceable identity providers",
+      "acceptance": "Provider substitution test",
+      "owner": "security"
+    },
+    {
+      "id": "SEC-009",
+      "level": "MUST",
+      "statement": "Scan software dependencies for vulnerabilities",
+      "acceptance": "Review vulnerability report and disposition",
+      "owner": "security"
+    },
+    {
+      "id": "SEC-010",
+      "level": "MUST",
+      "statement": "Address applicable accreditation and protection requirements",
+      "acceptance": "Review authorized security evidence",
+      "owner": "security"
+    },
+    {
+      "id": "RES-001",
+      "level": "MUST",
+      "statement": "Document critical runtime dependencies",
+      "acceptance": "Review dependency failure analysis",
+      "owner": "component-owner"
+    },
+    {
+      "id": "RES-002",
+      "level": "MUST",
+      "statement": "Define disconnected behavior",
+      "acceptance": "Test connectivity loss",
+      "owner": "component-owner"
+    },
+    {
+      "id": "RES-003",
+      "level": "SHOULD",
+      "statement": "Support offline critical functions",
+      "acceptance": "Execute offline scenarios",
+      "owner": "component-owner"
+    },
+    {
+      "id": "RES-004",
+      "level": "MUST",
+      "statement": "Test backup and restore",
+      "acceptance": "Restore and reconcile reference data",
+      "owner": "component-owner"
+    },
+    {
+      "id": "RES-005",
+      "level": "SHOULD",
+      "statement": "Buffer asynchronous events where applicable",
+      "acceptance": "Test durable buffering and replay",
+      "owner": "component-owner"
+    },
+    {
+      "id": "RES-006",
+      "level": "MUST",
+      "statement": "Handle synchronization conflicts explicitly",
+      "acceptance": "Execute conflict tests",
+      "owner": "component-owner"
+    },
+    {
+      "id": "RES-007",
+      "level": "MUST",
+      "statement": "Handle external failures in a controlled manner",
+      "acceptance": "Inject dependency failures",
+      "owner": "component-owner"
+    },
+    {
+      "id": "RES-008",
+      "level": "SHOULD",
+      "statement": "Provide defined degraded operation",
+      "acceptance": "Execute degraded mode tests",
+      "owner": "component-owner"
+    },
+    {
+      "id": "LIF-001",
+      "level": "MUST",
+      "statement": "Assign component version",
+      "acceptance": "Check release metadata",
+      "owner": "release"
+    },
+    {
+      "id": "LIF-002",
+      "level": "MUST",
+      "statement": "Record architecture decisions",
+      "acceptance": "Review ADRs",
+      "owner": "release"
+    },
+    {
+      "id": "LIF-003",
+      "level": "MUST",
+      "statement": "Automate release quality checks",
+      "acceptance": "Inspect CI results for exact release",
+      "owner": "release"
+    },
+    {
+      "id": "LIF-004",
+      "level": "MUST",
+      "statement": "Define interface deprecation process",
+      "acceptance": "Review lifecycle policy",
+      "owner": "release"
+    },
+    {
+      "id": "LIF-005",
+      "level": "SHOULD",
+      "statement": "Support reproducible builds",
+      "acceptance": "Compare independent build outputs",
+      "owner": "release"
+    },
+    {
+      "id": "LIF-006",
+      "level": "MUST",
+      "statement": "Document licensing and usage rights",
+      "acceptance": "Review license and rights inventory",
+      "owner": "release"
+    },
+    {
+      "id": "LIF-007",
+      "level": "MUST",
+      "statement": "Support conformance claims with evidence",
+      "acceptance": "Verify evidence against release digest",
+      "owner": "release"
+    },
+    {
+      "id": "LIF-008",
+      "level": "MUST",
+      "statement": "Assign owner rationale and expiry to exceptions",
+      "acceptance": "Review exception register",
+      "owner": "release"
+    }
+  ]
+}

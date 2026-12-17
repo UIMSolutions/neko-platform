@@ -17,17 +17,17 @@ import neko.platform.persistence.repositories.mixins;
 @safe:
 
 class DocumentRoleRepository : IRoleRepository {
-  mixin DocumentCollection!(Role, RoleRecord, rolesCollection);
+  mixin DocumentCollection!(PlatformRole, RoleRecord, rolesCollection);
 
-  Role[] all() {
+  PlatformRole[] all() {
     return loadAll();
   }
 
-  bool tryGet(string name, out Role role) {
+  bool tryGet(string name, out PlatformRole role) {
     return find(name, role);
   }
 
-  void save(Role role) {
+  void save(PlatformRole role) {
     put(role.name.value, role);
   }
 

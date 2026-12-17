@@ -114,13 +114,13 @@ UserAccount toEntity(const UserRecord r) {
   return a;
 }
 
-RoleRecord toRecord(const Role r) {
+RoleRecord toRecord(const PlatformRole r) {
   return RoleRecord(r.name.value, r.label, r.description, r.rights.map!(x => x.key).array, r.builtIn,
     timeToText(r.createdAt), timeToText(r.modifiedAt), r.knownRights.map!(x => x.key).array);
 }
 
-Role toEntity(const RoleRecord r) {
-  Role role;
+PlatformRole toEntity(const RoleRecord r) {
+  PlatformRole role;
   role.name = RoleName(r.name);
   role.label = r.label.length > 0 ? r.label : r.name;
   role.description = r.description;

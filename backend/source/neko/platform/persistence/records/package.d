@@ -59,7 +59,7 @@ struct UserRecord {
   string userName;
   @optional string displayName;
   @optional string email;
-  /// Role names. Documents written before roles existed only have `role`.
+  /// PlatformRole names. Documents written before roles existed only have `role`.
   @optional string[] roles;
   /// Before roles: "viewer" | "admin". Still written (the first role) so an
   /// older binary can read the document.

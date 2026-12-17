@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "apiVersion",
+    "kind",
+    "component",
+    "releaseDigest",
+    "environment",
+    "specificationVersion",
+    "requirementId",
+    "result",
+    "observedAt",
+    "producer",
+    "artifacts"
+  ],
+  "properties": {
+    "apiVersion": {
+      "const": "architecture.neko/v1alpha1"
+    },
+    "kind": {
+      "const": "Evidence"
+    },
+    "component": {
+      "type": "string",
+      "minLength": 1
+    },
+    "releaseDigest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "environment": {
+      "type": "string",
+      "minLength": 1
+    },
+    "specificationVersion": {
+      "const": "0.1.0"
+    },
+    "requirementId": {
+      "type": "string",
+      "pattern": "^(ARC|INT|DAT|RUN|SEC|RES|LIF)-[0-9]{3}$"
+    },
+    "result": {
+      "enum": [
+        "pass",
+        "fail",
+        "not-tested"
+      ]
+    },
+    "observedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "producer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "uri",
+          "digest"
+        ],
+        "properties": {
+          "uri": {
+            "type": "string",
+            "format": "uri"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "pass"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "artifacts": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

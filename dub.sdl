@@ -3,6 +3,7 @@ description "Multi-client service platform with security domains (open, restrict
 license "Apache-2.0"
 dependency "vibe-d" version="~>0.10.5"
 dependency "dyaml" version="~>0.10.0"
+dependency "uim-foundation:core" version="0.1.0"
 // Only the UIM modules currently imported by the platform.
 // Core and errors are resolved through these subpackages.
 dependency "uim-framework:oop" version="~>26.11.3"

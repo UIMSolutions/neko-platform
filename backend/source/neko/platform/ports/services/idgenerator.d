@@ -7,11 +7,4 @@
 /// on these abstractions so tests can supply deterministic implementations.
 module neko.platform.ports.services.idgenerator;
 
-import std.datetime.systime : SysTime;
-
-@safe:
-
-/// Generates unique identifiers.
-interface IIdGenerator {
-  string newId();
-}
+public import uim.foundation.core.uuid : IIdGenerator;

@@ -15,7 +15,7 @@ struct CreateUserRequest {
   string password;
   @optional string displayName;
   @optional string email;
-  /// Role names; empty = ["viewer"].
+  /// PlatformRole names; empty = ["viewer"].
   @optional string[] roles;
   @optional bool active = true;
 }

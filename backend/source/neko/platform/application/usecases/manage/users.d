@@ -192,12 +192,12 @@ class ManageUsersUseCase : IManageUsersUseCase, IAuthenticateUseCase {
     requireCovers(users, roles, actor, rightsOf(account), "change the account '" ~ account.userName.value ~ "'");
   }
 
-  /// Role names → validated names of existing roles.
+  /// PlatformRole names → validated names of existing roles.
   private RoleName[] resolveRoles(const(string)[] names) {
     RoleName[] result;
     foreach (n; names) {
       auto name = RoleName(n);
-      Role role;
+      PlatformRole role;
       if (!roles.tryGet(name.value, role))
         throw new ValidationException("Unknown role '" ~ n ~ "'");
       result ~= name;
@@ -272,13 +272,13 @@ version (unittest) {
   }
 
   class FakeRoles : IRoleRepository {
-    Role[string] items;
+    PlatformRole[string] items;
 
-    Role[] all() {
+    PlatformRole[] all() {
       return items.values;
     }
 
-    bool tryGet(string name, out Role r) {
+    bool tryGet(string name, out PlatformRole r) {
       if (auto p = name in items) {
         r = *p;
         return true;
@@ -286,7 +286,7 @@ version (unittest) {
       return false;
     }
 
-    void save(Role r) {
+    void save(PlatformRole r) {
       items[r.name.value] = r;
     }
 

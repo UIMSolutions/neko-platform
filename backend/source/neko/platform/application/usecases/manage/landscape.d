@@ -1032,7 +1032,7 @@ class ManageLandscapeUseCase : IManageLandscapeUseCase, IBillingUseCase {
     return rows;
   }
 
-  /// Role collections from the global account and the directories above
+  /// PlatformRole collections from the global account and the directories above
   /// (those that manage authorizations), nearest last.
   private static InheritedRoleCollectionDto[] inherited(const Landscape l, string directoryKey) {
     InheritedRoleCollectionDto[] result;
@@ -1163,7 +1163,7 @@ private void patchCollections(ref Landscape x, string node, RoleCollection rc, b
     auto i = list.countUntil!(e => e.name == rc.name);
     if (remove) {
       if (i < 0)
-        throw new NotFoundException("Role collection", rc.name);
+        throw new NotFoundException("PlatformRole collection", rc.name);
       list = list.remove(i);
     } else if (i < 0)
       list ~= rc;

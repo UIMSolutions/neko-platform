@@ -47,14 +47,14 @@ class ManageRolesUseCase : IManageRolesUseCase {
 
   RoleDto create(CreateRoleRequest request, string actor) {
     auto name = RoleName(request.name);
-    Role existing;
+    PlatformRole existing;
     if (roles.tryGet(name.value, existing))
       throw new ConflictException("A role named '" ~ name.value ~ "' already exists");
     auto granted = parseRights(request.rights);
     requireCovers(users, roles, actor, granted, "create this role");
 
     auto now = clock.now;
-    Role role;
+    PlatformRole role;
     role.name = name;
     role.createdAt = now;
     role.describe(request.label, request.description, now);
@@ -96,7 +96,7 @@ class ManageRolesUseCase : IManageRolesUseCase {
 
   void ensureBuiltIns() {
     foreach (role; builtInRoles(clock.now)) {
-      Role existing;
+      PlatformRole existing;
       if (!roles.tryGet(role.name.value, existing))
         roles.save(role);
       else if (existing.builtIn) {
@@ -112,10 +112,10 @@ class ManageRolesUseCase : IManageRolesUseCase {
     }
   }
 
-  private Role load(string name) {
-    Role role;
+  private PlatformRole load(string name) {
+    PlatformRole role;
     if (!roles.tryGet(name.strip, role))
-      throw new NotFoundException("Role", name);
+      throw new NotFoundException("PlatformRole", name);
     return role;
   }
 
@@ -141,7 +141,7 @@ private long members(const(UserAccount)[] accounts, string role) {
   return accounts.count!(a => a.hasRole(role));
 }
 
-private string rightList(const Role role) {
+private string rightList(const PlatformRole role) {
   auto keys = role.effectiveRights.map!(r => r.key).array;
   return keys.length ? keys.join(", ") : "no rights";
 }

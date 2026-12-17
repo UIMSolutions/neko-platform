@@ -6,7 +6,7 @@
 module neko.platform.domain.entities.billings.chargeline;
 
 import std.algorithm : any, max;
-import neko.platform.domain.entities.landscape;
+import neko.platform.domain.entities;
 
 @safe:
 

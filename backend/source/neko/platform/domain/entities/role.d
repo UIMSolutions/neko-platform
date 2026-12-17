@@ -16,7 +16,7 @@ import neko.platform.domain.types;
 
 @safe:
 
-struct Role {
+struct PlatformRole {
   RoleName name;
   string label;
   string description;
@@ -48,9 +48,9 @@ struct Role {
   void describe(string label, string description, SysTime now) {
     auto l = label.strip, d = description.strip;
     if (l.length > 64)
-      throw new ValidationException("Role label exceeds 64 characters");
+      throw new ValidationException("PlatformRole label exceeds 64 characters");
     if (d.length > 256)
-      throw new ValidationException("Role description exceeds 256 characters");
+      throw new ValidationException("PlatformRole description exceeds 256 characters");
     this.label = l.length > 0 ? l : name.value;
     this.description = d;
     modifiedAt = now;
@@ -67,7 +67,7 @@ struct Role {
   /// Grant the rights of `shipped` (the built-in role of this version) that
   /// are new since this role was last decided on. Returns true if it changed;
   /// rights taken away by an administrator stay away.
-  bool upgradeBuiltIn(const Role shipped) {
+  bool upgradeBuiltIn(const PlatformRole shipped) {
     auto all = allAccessRights;
     if (covers(knownRights, all))
       return false;
@@ -82,7 +82,7 @@ struct Role {
 
 /// Union of the rights of the named roles, in catalogue order. Names
 /// without a role (removed meanwhile) grant nothing.
-AccessRight[] effectiveRights(const(string)[] roleNames, const(Role)[] roles) pure nothrow {
+AccessRight[] effectiveRights(const(string)[] roleNames, const(PlatformRole)[] roles) pure nothrow {
   AccessRight[] result;
   foreach (right; allAccessRights)
     foreach (r; roles)
@@ -102,9 +102,9 @@ bool covers(const(AccessRight)[] held, const(AccessRight)[] wanted) pure nothrow
 }
 
 /// The roles every platform instance starts with.
-Role[] builtInRoles(SysTime now) {
-  Role make(string name, string label, string description, AccessRight[] rights) {
-    Role r;
+PlatformRole[] builtInRoles(SysTime now) {
+  PlatformRole make(string name, string label, string description, AccessRight[] rights) {
+    PlatformRole r;
     r.name = RoleName(name);
     r.builtIn = true;
     r.createdAt = now;
@@ -151,7 +151,7 @@ unittest {
 /// Built-in roles stored by an older version gain the new rights once.
 unittest {
   auto shipped = builtInRoles(SysTime.init)[1]; // auditor
-  Role old;
+  PlatformRole old;
   old.name = RoleName(auditorRole);
   old.builtIn = true;
   old.rights = [AccessRight.statusRead, AccessRight.usersRead]; // events.read taken away by an admin

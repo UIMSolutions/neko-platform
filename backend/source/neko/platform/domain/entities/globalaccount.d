@@ -15,7 +15,7 @@
 /// (exactly, or as a parent domain: "acme.example" also takes
 /// "shop.acme.example"; the longest match wins), else to the one named in the
 /// X-Neko-Global-Account header, else to the default global account.
-module neko.platform.domain.entities.globalaccounts;
+module neko.platform.domain.entities.globalaccount;
 
 import std.algorithm : any, canFind, count, endsWith, sort, uniq;
 import std.array : array;

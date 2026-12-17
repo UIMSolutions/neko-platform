@@ -34,7 +34,7 @@ struct ServiceAssignment {
   bool assigned;
   /// Listed explicitly; false = the subaccount has every service.
   bool explicit;
-  /// Role collections of the subaccount that grant rights of the service
+  /// PlatformRole collections of the subaccount that grant rights of the service
   /// (it cannot be unassigned while there are any).
   string[] usedBy;
   /// The subaccount's entitlements to plans of this service.
@@ -82,7 +82,7 @@ string[] withService(const(string)[] current, string service, bool assign) pure 
   return effective == all ? null : effective;
 }
 
-/// Role collections of `s` granting rights of `service`.
+/// PlatformRole collections of `s` granting rights of `service`.
 string[] collectionsUsing(const Subaccount s, string service) pure {
   string[] names;
   foreach (rc; s.roleCollections)

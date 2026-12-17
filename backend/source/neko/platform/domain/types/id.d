@@ -5,25 +5,9 @@
 *****************************************************************************************************************/
 module neko.platform.domain.types.id;
 
-import std.algorithm : all, canFind, startsWith;
-import std.ascii : isAlphaNum;
-import std.string : strip;
-import neko.platform.domain.exceptions;
+public import uim.foundation.core.identifiers : Id;
 
 @safe:
-
-/// Strongly typed identifier, so a ServiceId is never passed as a TransferId.
-struct Id(string kind) {
-  string value;
-
-  bool isEmpty() const pure nothrow {
-    return value.length == 0;
-  }
-
-  string toString() const pure nothrow {
-    return value;
-  }
-}
 
 alias ServiceId = Id!"service";
 alias TransferId = Id!"transfer";
@@ -42,3 +26,14 @@ unittest {
 }
 /// A file of a subaccount's library.
 alias FileId = Id!"file";
+
+@safe unittest {
+    import uim.foundation.core.identifiers : FoundationId = Id;
+    static assert(is(ServiceId == FoundationId!"service"));
+    static assert(!is(ServiceId == TransferId));
+    auto id = ServiceId("000123");
+    assert(id.value == "000123");
+    id.value = "000456";
+    assert(id.toString() == "000456");
+    assert(ServiceId.init.isEmpty());
+}

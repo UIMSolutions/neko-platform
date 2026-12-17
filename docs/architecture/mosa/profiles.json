@@ -1,0 +1,48 @@
+{
+  "version": "0.1.0",
+  "deploymentModes": [
+    "standalone",
+    "federated",
+    "integrated"
+  ],
+  "profiles": {
+    "core": {
+      "extends": [],
+      "capabilities": [
+        "manifest",
+        "contracts",
+        "data-export",
+        "release-evidence"
+      ]
+    },
+    "integrated": {
+      "extends": [
+        "core"
+      ],
+      "capabilities": [
+        "platform-integration"
+      ]
+    },
+    "autonomous": {
+      "extends": [
+        "core"
+      ],
+      "capabilities": [
+        "independent-operation",
+        "offline-critical-functions",
+        "portability-test"
+      ]
+    },
+    "sovereign": {
+      "extends": [
+        "autonomous"
+      ],
+      "capabilities": [
+        "supplier-substitution-test",
+        "exit-plan",
+        "extended-supply-chain-evidence"
+      ]
+    }
+  },
+  "policy": "Profiles are additive capability claims, not security accreditation. Every applicable MUST remains mandatory. Profile capabilities require evidence; deployment modes are independent of profiles."
+}

@@ -14,9 +14,11 @@ import neko.platform.domain.entities.rolecollection : RoleCollection;
 
 @safe:
 
+/// Billing use case interface for retrieving bills and CSV exports.
 interface IBillingUseCase {
   /// "" = the current month.
   BillDto bill(string month = "");
+  
   /// The bill as CSV (one line per subaccount and plan).
   string csv(string month = "");
 }

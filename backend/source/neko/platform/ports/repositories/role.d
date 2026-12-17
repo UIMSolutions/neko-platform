@@ -11,11 +11,11 @@ import neko.platform.domain;
 @safe:
 
 interface IRoleRepository {
-  Role[] all();
+  PlatformRole[] all();
   /// `name` in canonical (lower case) form.
-  bool tryGet(string name, out Role role);
+  bool tryGet(string name, out PlatformRole role);
   /// Insert or replace.
-  void save(Role role);
+  void save(PlatformRole role);
   bool remove(string name);
 }
 

@@ -79,7 +79,7 @@ class RolesWeb {
     try {
       auto created = roles.create(CreateRoleRequest(form.name, form.label, form.description, form.rights),
         page.user.userName);
-      table(res, page, "Role " ~ created.name ~ " created", false);
+      table(res, page, "PlatformRole " ~ created.name ~ " created", false);
     } catch (PlatformException e) {
       form.error = e.msg;
       dialog(page, form);
@@ -114,7 +114,7 @@ class RolesWeb {
       r.rights = nullable(form.rights);
     try {
       auto changed = roles.update(role.name, r, page.user.userName);
-      table(res, page, "Role " ~ changed.name ~ " saved", false);
+      table(res, page, "PlatformRole " ~ changed.name ~ " saved", false);
     } catch (PlatformException e) {
       form.error = e.msg;
       dialog(page, form);
@@ -125,7 +125,7 @@ class RolesWeb {
   void postDelete(PageContext page, HTTPServerResponse res, string _name) {
     try {
       roles.remove(_name, page.user.userName);
-      table(res, page, "Role " ~ _name ~ " removed", false);
+      table(res, page, "PlatformRole " ~ _name ~ " removed", false);
     } catch (PlatformException e)
       table(res, page, e.msg, true);
   }

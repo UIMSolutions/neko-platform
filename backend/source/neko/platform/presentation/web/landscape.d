@@ -541,7 +541,7 @@ class LandscapeWeb {
       words(req.form.get("members", ""))));
     try {
       landscape.saveRoleCollection(form.node, form.values, page.user.userName);
-      return refresh(res, page, form.node, "Role collection " ~ form.values.name.strip ~ " saved", false);
+      return refresh(res, page, form.node, "PlatformRole collection " ~ form.values.name.strip ~ " saved", false);
     } catch (PlatformException e)
       form.error = e.msg;
     try
@@ -558,7 +558,7 @@ class LandscapeWeb {
       return;
     try {
       landscape.removeRoleCollection(node, name, page.user.userName);
-      refresh(res, page, node, "Role collection " ~ name ~ " removed", false);
+      refresh(res, page, node, "PlatformRole collection " ~ name ~ " removed", false);
     } catch (PlatformException e)
       refresh(res, page, node, e.msg, true);
   }

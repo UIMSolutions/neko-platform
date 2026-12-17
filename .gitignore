@@ -115,3 +115,5 @@ build/neko-platform-test-open
 build/neko-platform-test-open
 build/platform-open
 .yamlink/health-snapshots.ndjson
+build/neko-platform-test-open
+dub.selections.json

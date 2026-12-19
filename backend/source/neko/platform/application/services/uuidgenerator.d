@@ -7,17 +7,12 @@
 /// id generator, plus a fixed clock / sequential ids for tests.
 module neko.platform.application.services.uuidgenerator;
 
-import std.conv : to;
-import std.datetime.systime : Clock, SysTime;
-import std.datetime.timezone : UTC;
-import std.uuid : randomUUID;
-import neko.platform.ports.services;
+public import uim.foundation.core.uuid : UuidGenerator;
 
-@safe:
-
-class UuidGenerator : IIdGenerator {
-  string newId() {
-    return randomUUID.toString;
-  }
+@safe unittest {
+    import neko.platform.ports.services.idgenerator : IIdGenerator;
+    import std.uuid : UUID;
+    IIdGenerator generator = new UuidGenerator;
+    auto id = generator.newId();
+    assert(UUID(id).toString() == id);
 }
-

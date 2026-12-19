@@ -43,3 +43,14 @@ unittest {
 }
 /// A file of a subaccount's library.
 alias FileId = Id!"file";
+
+@safe unittest {
+    import uim.foundation.core.identifiers : FoundationId = Id;
+    static assert(is(ServiceId == FoundationId!"service"));
+    static assert(!is(ServiceId == TransferId));
+    auto id = ServiceId("000123");
+    assert(id.value == "000123");
+    id.value = "000456";
+    assert(id.toString() == "000456");
+    assert(ServiceId.init.isEmpty());
+}

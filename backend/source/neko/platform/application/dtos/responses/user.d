@@ -19,7 +19,7 @@ struct UserDto {
   string userName;
   string displayName;
   string email;
-  /// Role names.
+  /// PlatformRole names.
   string[] roles;
   /// Effective access right keys: the union of the rights of the roles.
   string[] rights;
@@ -63,7 +63,7 @@ UserDto toDto(const UserAccount a) {
 }
 
 /// With the effective rights, resolved against `roles` (all roles).
-UserDto toDto(const UserAccount a, const(Role)[] roles) {
+UserDto toDto(const UserAccount a, const(PlatformRole)[] roles) {
   import std.algorithm : map;
   import std.array : array;
 

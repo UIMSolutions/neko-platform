@@ -128,7 +128,7 @@ enum viewerRole = "viewer";
 enum editorRole = "editor";
 
 /// The rights of the first version. Roles stored without `knownRights` were
-/// decided on this catalogue (see Role.knownRights).
+/// decided on this catalogue (see PlatformRole.knownRights).
 immutable AccessRight[] firstAccessRights = [
   AccessRight.statusRead, AccessRight.eventsRead, AccessRight.usersRead, AccessRight.usersManage,
   AccessRight.rolesRead, AccessRight.rolesManage,

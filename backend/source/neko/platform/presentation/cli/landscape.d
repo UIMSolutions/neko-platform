@@ -73,7 +73,7 @@ int landscapeCommand(PlatformContainer c, CliArgs a, string actor, CliOutput out
       rows ~= ["Entitlement", e.plan ~ ": " ~ (e.quota == unlimited ? "unlimited" : e.quota.to!string)
           ~ (n.kind == "subaccount" ? "" : " (assigned below " ~ e.assignedBelow.to!string ~ ")")];
     foreach (rc; n.roleCollections)
-      rows ~= ["Role collection", rc.name ~ ": " ~ rc.rights.join(",") ~ " → " ~ rc.members.join(",")];
+      rows ~= ["PlatformRole collection", rc.name ~ ": " ~ rc.rights.join(",") ~ " → " ~ rc.members.join(",")];
     foreach (i; n.inherited)
       rows ~= ["Inherited", i.collection.name ~ " from " ~ i.origin];
     rows ~= ["Costs", format("%.2f", n.monthCost)];

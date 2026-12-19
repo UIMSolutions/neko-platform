@@ -8,7 +8,7 @@
 module neko.platform.infrastructure.monitoring.usage;
 
 import std.datetime.systime : SysTime;
-import neko.platform.domain.entities.billing : UsageRecord;
+import neko.platform.domain.entities;
 
 @safe:
 

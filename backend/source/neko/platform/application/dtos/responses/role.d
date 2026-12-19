@@ -35,7 +35,7 @@ struct RoleDto {
   }
 }
 
-RoleDto toDto(const Role r, long members) {
+RoleDto toDto(const PlatformRole r, long members) {
   import std.algorithm : map;
   import std.array : array;
 

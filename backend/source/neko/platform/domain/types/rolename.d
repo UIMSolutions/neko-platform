@@ -20,9 +20,9 @@ struct RoleName {
   this(string text) pure {
     auto name = text.strip.toLower;
     if (name.length < 2 || name.length > 32)
-      throw new ValidationException("Role name must have 2 to 32 characters");
+      throw new ValidationException("PlatformRole name must have 2 to 32 characters");
     if (!name[0].isLower || !name.all!(c => c.isLower || c.isDigit || c == '.' || c == '_' || c == '-'))
-      throw new ValidationException("Role name must start with a-z and may only contain a-z, 0-9, '.', '_' and '-'");
+      throw new ValidationException("PlatformRole name must start with a-z and may only contain a-z, 0-9, '.', '_' and '-'");
     value = name;
   }
 }

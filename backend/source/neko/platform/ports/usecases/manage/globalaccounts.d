@@ -8,7 +8,7 @@
 module neko.platform.ports.usecases.manage.globalaccounts;
 
 import neko.platform.application.dtos;
-import neko.platform.domain.entities.globalaccounts : GlobalAccountEntry;
+import neko.platform.domain.entities;
 
 @safe:
 

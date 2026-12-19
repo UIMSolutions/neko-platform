@@ -5,14 +5,31 @@
 *****************************************************************************************************************/
 module neko.platform.domain.types.id;
 
-public import uim.foundation.core.identifiers : Id;
+import std.algorithm : all, canFind, startsWith;
+import std.ascii : isAlphaNum;
+import std.string : strip;
+import neko.platform.domain.exceptions;
+import uim.foundation.core.datatypes.identifiers.typed;
 
 @safe:
 
-alias ServiceId = Id!"service";
-alias TransferId = Id!"transfer";
+/// Strongly typed identifier, so a ServiceId is never passed as a TransferId.
+// struct Id(string kind) {
+//   string value;
+
+//   bool isEmpty() const pure nothrow {
+//     return value.length == 0;
+//   }
+
+//   string toString() const pure nothrow {
+//     return value;
+//   }
+// }
+
+alias ServiceId = StringId!"service";
+alias TransferId = StringId!"transfer";
 /// Web user account (not UserId: uim.service already defines that name).
-alias AccountId = Id!"account";
+alias AccountId = StringId!"account";
 
 ///
 unittest {

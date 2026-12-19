@@ -14,6 +14,7 @@ import neko.platform.domain.entities.rolecollection : RoleCollection;
 
 @safe:
 
+/// Use case interface for managing services in the platform.
 interface IManageServicesUseCase {
   ServiceDto[] list(ServiceQuery query);
   ServiceDto get(string id);

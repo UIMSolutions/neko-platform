@@ -24,13 +24,12 @@ jobs:
               assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", value), (name, value)
               actual = tuple(map(int, value.split(".")))
               assert actual >= minimum and actual[:2] == minimum[:2], (name, value)
-          for name, commit in {"uim-framework": "6007f6828ad97e0de6431dfbc2ec8bef4718ee5d", "uim-foundation": "ee13b67c164dd9a2cf42f7b632cb096243fe2609"}.items():
+          for name, commit in {"uim-framework": "3f1f5a52f37021780c7c52b27cd660e83bd4e185", "uim-foundation": "ee13b67c164dd9a2cf42f7b632cb096243fe2609"}.items():
               value = versions[name]
               assert value["version"] == commit, (name, value)
               assert value["repository"] == "git+https://github.com/UIMSolutions/" + name + ".git", (name, value)
           PY
       - name: Upload resolved lockfile
-        if: always() && hashFiles('dub.selections.json') != ''
         uses: actions/upload-artifact@v4
         with:
           name: dub-selections

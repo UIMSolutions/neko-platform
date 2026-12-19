@@ -3,10 +3,10 @@ description "Multi-client service platform with security domains (open, restrict
 license "Apache-2.0"
 dependency "vibe-d" version="~>0.10.7"
 dependency "dyaml" version="~>0.10.0"
-// Reviewed framework candidate; Foundation uses the same Git constraint as Framework core.
-// The exact Foundation revision is enforced by dub.selections.json and CI.
-dependency "uim-framework" repository="git+https://github.com/UIMSolutions/uim-framework.git" version="6007f6828ad97e0de6431dfbc2ec8bef4718ee5d"
-dependency "uim-foundation" repository="git+https://github.com/UIMSolutions/uim-foundation.git" version="~main"
+// Integration candidate from Framework PR #31; merge only after upstream validation.
+// Both packages use the same immutable Foundation revision.
+dependency "uim-framework" repository="git+https://github.com/UIMSolutions/uim-framework.git" version="3f1f5a52f37021780c7c52b27cd660e83bd4e185"
+dependency "uim-foundation" repository="git+https://github.com/UIMSolutions/uim-foundation.git" version="ee13b67c164dd9a2cf42f7b632cb096243fe2609"
 targetType "executable"
 targetPath "build"
 targetName "neko_platform"

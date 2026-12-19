@@ -1,0 +1,42 @@
+name: dependency-resolution
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dlang-community/setup-dlang@4c99aa991ce7d19dd3064de0a4f2f6b2f152e2d7
+      - name: Verify committed dependency selections
+        run: |
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          manifest = Path("dub.sdl").read_text()
+          versions = json.loads(Path("dub.selections.json").read_text())["versions"]
+          for name in ("uim-framework", "uim-foundation"):
+              url = "git+https://github.com/UIMSolutions/" + name + ".git"
+              pattern = r'^dependency "' + re.escape(name) + r'" repository="' + re.escape(url) + r'" version="([0-9a-f]{40})"$'
+              pins = re.findall(pattern, manifest, re.M)
+              assert len(pins) == 1, (name, "expected one immutable manifest pin")
+              assert versions[name] == {"version": pins[0], "repository": url}, (name, versions[name])
+          value = versions["vibe-d"]
+          assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", value), value
+          actual = tuple(map(int, value.split(".")))
+          assert actual[:2] == (0,10) and actual >= (0,10,7), value
+          assert 'dependency "vibe-d" version="~>0.10.7"' in manifest
+          PY
+      - name: Resolve committed graph without upgrading
+        shell: bash
+        run: |
+          dub describe --compiler="$DC" --config=open > resolved.json 2> resolution.log || { cat resolution.log; exit 1; }
+          cat resolution.log
+          if grep -Ei 'does not match the dependency specification|unresolvable dependencies' resolution.log; then
+            exit 1
+          fi
+          git diff --exit-code -- dub.selections.json

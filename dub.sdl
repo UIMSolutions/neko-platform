@@ -1,9 +1,12 @@
 name "neko-platform"
 description "Multi-client service platform with security domains (open, restricted, confidential, secret)"
 license "Apache-2.0"
-dependency "vibe-d" version="~>0.10.5"
+dependency "vibe-d" version="~>0.10.7"
 dependency "dyaml" version="~>0.10.0"
-dependency "uim-framework" version="~>26.12.1"
+// Validated Framework main after PR #31; keep this revision immutable.
+// Both packages use the same immutable Foundation revision.
+dependency "uim-framework" repository="git+https://github.com/UIMSolutions/uim-framework.git" version="d7c273ca8a88388d20f68ac801f1a4589ed067bb"
+dependency "uim-foundation" repository="git+https://github.com/UIMSolutions/uim-foundation.git" version="120210eac4acaf162152d300e982592b88e109b3"
 targetType "executable"
 targetPath "build"
 targetName "neko_platform"

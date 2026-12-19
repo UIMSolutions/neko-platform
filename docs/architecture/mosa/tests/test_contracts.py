@@ -59,7 +59,38 @@ class Contracts(unittest.TestCase):
             invalid["spec"][field] = value
             self.assertFalse(validator.is_valid(invalid))
 
+    def test_component_extended(self):
+        validator = self.validator("component")
+        example = load("examples/component.json")
+        valid = copy.deepcopy(example)
+        valid["spec"]["interfaces"] = [
+            {"name": "catalog-api", "direction": "provided", "protocol": "REST",
+             "contractVersion": "1", "contract": "contracts/catalog.json"}
+        ]
+        valid["spec"]["dependencies"] = [
+            {"name": "foundation", "kind": "library", "required": True,
+             "versionConstraint": "1.0"}
+        ]
+        validator.validate(valid)
+        cases = [
+            ("metadata", "name", "INVALID"),
+            ("metadata", "version", "v1"),
+            ("metadata", "extra", "unexpected"),
+            ("spec", "targetProfiles", []),
+            ("spec", "deploymentModes", ["standalone", "standalone"]),
+            ("spec", "type", "invalid"),
+            ("spec", "dependencies", [{"name": "foundation", "kind": "library",
+                                      "required": "true", "versionConstraint": "1.0"}]),
+        ]
+        for section, key, value in cases:
+            with self.subTest(section=section, key=key, value=value):
+                invalid = copy.deepcopy(valid)
+                invalid[section][key] = value
+                self.assertFalse(validator.is_valid(invalid))
+
     def test_evidence(self):
+        for name in ("date-time", "uri"):
+            self.assertIn(name, FormatChecker().checkers, "Install jsonschema[format]")
         validator = self.validator("evidence")
         example = load("examples/evidence.json")
         validator.validate(example)

@@ -19,11 +19,15 @@ jobs:
           python3 - <<'PY'
           import json, re
           versions = json.load(open("dub.selections.json"))["versions"]
-          for name, minimum in {"vibe-d": (0,10,7), "uim-framework": (26,12,1)}.items():
+          for name, minimum in {"vibe-d": (0,10,7)}.items():
               value = versions[name]
               assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", value), (name, value)
               actual = tuple(map(int, value.split(".")))
               assert actual >= minimum and actual[:2] == minimum[:2], (name, value)
+          for name, commit in {"uim-framework": "6007f6828ad97e0de6431dfbc2ec8bef4718ee5d", "uim-foundation": "ee13b67c164dd9a2cf42f7b632cb096243fe2609"}.items():
+              value = versions[name]
+              assert value["version"] == commit, (name, value)
+              assert value["repository"] == "git+https://github.com/UIMSolutions/" + name + ".git", (name, value)
           PY
       - name: Upload resolved lockfile
         uses: actions/upload-artifact@v4

@@ -30,6 +30,7 @@ jobs:
               assert value["repository"] == "git+https://github.com/UIMSolutions/" + name + ".git", (name, value)
           PY
       - name: Upload resolved lockfile
+        if: always() && hashFiles('dub.selections.json') != ''
         uses: actions/upload-artifact@v4
         with:
           name: dub-selections

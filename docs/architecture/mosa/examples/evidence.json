@@ -1,0 +1,13 @@
+{
+  "apiVersion": "architecture.neko/v1alpha1",
+  "kind": "Evidence",
+  "component": "example-catalog",
+  "releaseDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "environment": "synthetic-test",
+  "specificationVersion": "0.1.0",
+  "requirementId": "ARC-001",
+  "result": "not-tested",
+  "observedAt": "2026-01-01T00:00:00Z",
+  "producer": "example-only",
+  "artifacts": []
+}

@@ -12,28 +12,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dlang-community/setup-dlang@4c99aa991ce7d19dd3064de0a4f2f6b2f152e2d7
-      - name: Resolve updated direct dependencies
+      - name: Verify committed dependency selections
         run: |
-          dub upgrade
-          cat dub.selections.json
           python3 - <<'PY'
           import json, re
-          versions = json.load(open("dub.selections.json"))["versions"]
-          for name, minimum in {"vibe-d": (0,10,7)}.items():
-              value = versions[name]
-              assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", value), (name, value)
-              actual = tuple(map(int, value.split(".")))
-              assert actual >= minimum and actual[:2] == minimum[:2], (name, value)
-          for name, commit in {"uim-framework": "3f1f5a52f37021780c7c52b27cd660e83bd4e185", "uim-foundation": "ee13b67c164dd9a2cf42f7b632cb096243fe2609"}.items():
-              value = versions[name]
-              assert value["version"] == commit, (name, value)
-              assert value["repository"] == "git+https://github.com/UIMSolutions/" + name + ".git", (name, value)
+          from pathlib import Path
+          manifest = Path("dub.sdl").read_text()
+          versions = json.loads(Path("dub.selections.json").read_text())["versions"]
+          for name in ("uim-framework", "uim-foundation"):
+              url = "git+https://github.com/UIMSolutions/" + name + ".git"
+              pattern = r'^dependency "' + re.escape(name) + r'" repository="' + re.escape(url) + r'" version="([0-9a-f]{40})"$'
+              pins = re.findall(pattern, manifest, re.M)
+              assert len(pins) == 1, (name, "expected one immutable manifest pin")
+              assert versions[name] == {"version": pins[0], "repository": url}, (name, versions[name])
+          value = versions["vibe-d"]
+          assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", value), value
+          actual = tuple(map(int, value.split(".")))
+          assert actual[:2] == (0,10) and actual >= (0,10,7), value
+          assert 'dependency "vibe-d" version="~>0.10.7"' in manifest
           PY
-      - name: Upload resolved lockfile
-        uses: actions/upload-artifact@v4
-        with:
-          name: dub-selections
-          path: dub.selections.json
-          if-no-files-found: error
-      - name: Check committed lockfile
-        run: git diff --exit-code -- dub.selections.json
+      - name: Resolve committed graph without upgrading
+        shell: bash
+        run: |
+          dub describe --compiler="$DC" --config=open > resolved.json 2> resolution.log || { cat resolution.log; exit 1; }
+          cat resolution.log
+          if grep -Ei 'does not match the dependency specification|unresolvable dependencies' resolution.log; then
+            exit 1
+          fi
+          git diff --exit-code -- dub.selections.json

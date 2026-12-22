@@ -94,6 +94,7 @@ final class ReservationTransactions {
       if (cast(long) grant.quotaUsed + candidate.quotaUnits > int.max)
         return invalid(current.revision, "neko.reservation.range", "Reservation would overflow supported usage");
       grant.quotaUsed += candidate.quotaUnits;
+      grant.quotaRemaining = grant.quotaAssigned > grant.quotaUsed ? grant.quotaAssigned - grant.quotaUsed : 0;
     }
     if (matches != 1)
       return invalid(current.revision, "neko.reservation.grant", "Exactly one consuming target grant is required");

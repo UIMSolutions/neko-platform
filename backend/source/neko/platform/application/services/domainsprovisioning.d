@@ -41,19 +41,19 @@ ValidationResult applyLegacyQuotaAmount(long legacyQuota, ref Entitlement grant)
 /// snapshot. Caller resolves identity, authorizes actor/security domain and
 /// ensures atomic persistence with quotaUsed already reconciled to candidate state.
 /// Successful validation grants no permission, allocates nothing and calls no provider.
-ValidationResult validateProvisioningCandidate(const ProvisioningScope scope,
+ValidationResult validateProvisioningCandidate(const ProvisioningScope scope_,
     ServiceInstanceId candidate, const ref GlobalAccount account,
     const ServicePlan plan, const AccountDirectory[] directories,
     const Subaccount[] subaccounts, const Entitlement[] entitlements,
     const Environment[] environments, const ServiceInstance[] instances) @safe {
   ValidationResult result;
-  if (!scope.tenant.isAssigned || !scope.account.isAssigned ||
-      !scope.subaccount.isAssigned || !scope.plan.isAssigned ||
-      account.id != scope.account || plan.id != scope.plan) {
+  if (!scope_.tenant.isAssigned || !scope_.account.isAssigned ||
+      !scope_.subaccount.isAssigned || !scope_.plan.isAssigned ||
+      account.id != scope_.account || plan.id != scope_.plan) {
     result.addError("neko.provision.scope", "scope", "Explicit resolved tenant, account, subaccount and plan are required");
     return result;
   }
-  result = validateServiceInstanceQuota(scope.tenant, account, plan,
+  result = validateServiceInstanceQuota(scope_.tenant, account, plan,
       directories, subaccounts, entitlements, environments, instances);
   if (!result.isValid) return result;
 
@@ -61,7 +61,7 @@ ValidationResult validateProvisioningCandidate(const ProvisioningScope scope,
     result.addError("neko.provision.plan", "plan", "Plan does not permit new provisioning");
   bool activeTarget;
   foreach (ref subaccount; subaccounts)
-    if (subaccount.id == scope.subaccount && subaccount.status == SubaccountStatus.active)
+    if (subaccount.id == scope_.subaccount && subaccount.status == SubaccountStatus.active)
       activeTarget = true;
   if (!activeTarget)
     result.addError("neko.provision.subaccount", "scope.subaccount", "Active target subaccount is required");
@@ -71,7 +71,7 @@ ValidationResult validateProvisioningCandidate(const ProvisioningScope scope,
     foreach (ref instance; instances) {
       if (instance.id != candidate) continue;
       found = true;
-      if (instance.subaccountId != scope.subaccount ||
+      if (instance.subaccountId != scope_.subaccount ||
           instance.status != ServiceInstanceStatus.creating ||
           instance.providerResourceReference.length != 0) {
         result.addError("neko.provision.candidate", "candidate", "New instance must be creating in the trusted target without a provider reference");
@@ -80,7 +80,7 @@ ValidationResult validateProvisioningCandidate(const ProvisioningScope scope,
       if (instance.environmentId.isAssigned) {
         bool ready;
         foreach (ref env; environments)
-          if (env.id == instance.environmentId && env.subaccountId == scope.subaccount &&
+          if (env.id == instance.environmentId && env.subaccountId == scope_.subaccount &&
               env.status == EnvironmentStatus.active)
             ready = true;
         if (!ready)
@@ -101,59 +101,59 @@ ValidationResult validateProvisioningCandidate(const ProvisioningScope scope,
     return false;
   }
 
-  auto scope = ProvisioningScope(TenantId("tenant-0001"), GlobalAccountId("account-01"),
+  auto scope_ = ProvisioningScope(TenantId("tenant-0001"), GlobalAccountId("account-01"),
       SubaccountId("sub-01"), ServicePlanId("plan-01"));
-  auto account = GlobalAccount(scope.tenant);
-  account.id = scope.account;
-  auto plan = ServicePlan(scope.tenant);
-  plan.id = scope.plan;
+  auto account = GlobalAccount(scope_.tenant);
+  account.id = scope_.account;
+  auto plan = ServicePlan(scope_.tenant);
+  plan.id = scope_.plan;
   plan.maxQuota = 10;
-  auto sub = Subaccount(scope.tenant);
-  sub.id = scope.subaccount;
-  sub.globalAccountId = scope.account;
-  auto root = Entitlement(scope.tenant);
+  auto sub = Subaccount(scope_.tenant);
+  sub.id = scope_.subaccount;
+  sub.globalAccountId = scope_.account;
+  auto root = Entitlement(scope_.tenant);
   root.id = EntitlementId("root");
-  root.globalAccountId = scope.account;
-  root.servicePlanId = scope.plan;
+  root.globalAccountId = scope_.account;
+  root.servicePlanId = scope_.plan;
   assert(applyLegacyQuotaAmount(10, root).isValid && root.quotaAssigned == 10);
   auto grant = root;
   grant.id = EntitlementId("001");
-  grant.subaccountId = scope.subaccount;
+  grant.subaccountId = scope_.subaccount;
   assert(applyLegacyQuotaAmount(5, grant).isValid && !grant.unlimited);
   grant.quotaUsed = 2;
 
-  auto instance = ServiceInstance(scope.tenant);
+  auto instance = ServiceInstance(scope_.tenant);
   instance.id = ServiceInstanceId("000123");
-  instance.globalAccountId = scope.account;
-  instance.subaccountId = scope.subaccount;
-  instance.servicePlanId = scope.plan;
+  instance.globalAccountId = scope_.account;
+  instance.subaccountId = scope_.subaccount;
+  instance.servicePlanId = scope_.plan;
   instance.name = "pilot";
   instance.quotaUnits = 2;
   assert(instance.id.value == "000123");
-  assert(validateProvisioningCandidate(scope, instance.id, account, plan, [], [sub],
+  assert(validateProvisioningCandidate(scope_, instance.id, account, plan, [], [sub],
       [root, grant], [], [instance]).isValid);
 
-  assert(hasIssue(validateProvisioningCandidate(scope, ServiceInstanceId("not-found"), account, plan,
+  assert(hasIssue(validateProvisioningCandidate(scope_, ServiceInstanceId("not-found"), account, plan,
       [], [sub], [root, grant], [], [instance]), "neko.provision.missing"));
   auto disabled = sub;
   disabled.status = SubaccountStatus.suspended;
-  assert(hasIssue(validateProvisioningCandidate(scope, instance.id, account, plan,
+  assert(hasIssue(validateProvisioningCandidate(scope_, instance.id, account, plan,
       [], [disabled], [root, grant], [], [instance]), "neko.provision.subaccount"));
 
   auto changed = grant;
   changed.quotaUsed = 0;
-  assert(hasIssue(validateProvisioningCandidate(scope, instance.id, account, plan, [], [sub],
+  assert(hasIssue(validateProvisioningCandidate(scope_, instance.id, account, plan, [], [sub],
       [root, changed], [], [instance]), "instanceQuota.usageMismatch"));
-  auto foreignScope = scope;
+  auto foreignScope = scope_;
   foreignScope.tenant = TenantId("tenant-0002");
   assert(!validateProvisioningCandidate(foreignScope, instance.id, account, plan, [], [sub],
       [root, grant], [], [instance]).isValid);
-  auto otherTarget = scope;
+  auto otherTarget = scope_;
   otherTarget.subaccount = SubaccountId("foreign");
   assert(!validateProvisioningCandidate(otherTarget, instance.id, account, plan, [], [sub],
       [root, grant], [], [instance]).isValid);
   plan.provisionable = false;
-  assert(hasIssue(validateProvisioningCandidate(scope, instance.id, account, plan, [], [sub],
+  assert(hasIssue(validateProvisioningCandidate(scope_, instance.id, account, plan, [], [sub],
       [root, grant], [], [instance]), "neko.provision.plan"));
   plan.provisionable = true;
 
@@ -161,18 +161,18 @@ ValidationResult validateProvisioningCandidate(const ProvisioningScope scope,
   // a new creating candidate. Reuse the Domains validator for the lifecycle.
   auto actor = UserId("operator");
   instance.markOperationFailed(actor);
-  assert(validateServiceInstanceQuota(scope.tenant, account, plan, [], [sub],
+  assert(validateServiceInstanceQuota(scope_.tenant, account, plan, [], [sub],
       [root, grant], [], [instance]).isValid);
-  assert(hasIssue(validateProvisioningCandidate(scope, instance.id, account, plan, [], [sub],
+  assert(hasIssue(validateProvisioningCandidate(scope_, instance.id, account, plan, [], [sub],
       [root, grant], [], [instance]), "neko.provision.candidate"));
   instance.beginDeletion(actor);
   instance.markDeletionFailed(actor);
-  assert(validateServiceInstanceQuota(scope.tenant, account, plan, [], [sub],
+  assert(validateServiceInstanceQuota(scope_.tenant, account, plan, [], [sub],
       [root, grant], [], [instance]).isValid);
   instance.beginDeletion(actor);
   instance.confirmDeleted(actor);
   grant.quotaUsed = 0;
-  assert(validateServiceInstanceQuota(scope.tenant, account, plan, [], [sub],
+  assert(validateServiceInstanceQuota(scope_.tenant, account, plan, [], [sub],
       [root, grant], [], [instance]).isValid);
 
   assert(!applyLegacyQuotaAmount(cast(long) int.max + 1, grant).isValid);

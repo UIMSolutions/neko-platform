@@ -37,3 +37,10 @@ jobs:
         # See https://dub.pm/package-format-json.html#configurations
         dub test --compiler=$DC --config=open
         git diff --exit-code -- dub.selections.json
+
+    - name: 'Independent-process revisioned storage test'
+      if: matrix.compiler == 'ldc-latest'
+      run: |
+        dub build --compiler=$DC --config=storage-process-test
+        timeout 120s python3 backend/tests/revisioned_race.py build/revisioned-race-worker
+        git diff --exit-code -- dub.selections.json

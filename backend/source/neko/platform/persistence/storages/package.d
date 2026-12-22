@@ -13,6 +13,9 @@ import std.path : buildPath, dirName;
 import vibe.data.json;
 import neko.platform.ports.storages;
 public import neko.platform.persistence.storages.revisioned_memory;
+version (linux) {
+  public import neko.platform.persistence.storages.revisioned_file;
+}
 
 @safe:
 

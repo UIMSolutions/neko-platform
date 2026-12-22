@@ -19,12 +19,12 @@ jobs:
           from pathlib import Path
           manifest = Path("dub.sdl").read_text()
           versions = json.loads(Path("dub.selections.json").read_text())["versions"]
-          for name in ("uim-framework", "uim-foundation"):
-              url = "git+https://github.com/UIMSolutions/" + name + ".git"
-              pattern = r'^dependency "' + re.escape(name) + r'" repository="' + re.escape(url) + r'" version="([0-9a-f]{40})"$'
+          expected = {"uim-framework": "26.12.3", "uim-foundation": "0.2.0"}
+          for name, release in expected.items():
+              pattern = r'^dependency "' + re.escape(name) + r'" version="==([0-9]+\.[0-9]+\.[0-9]+)"$'
               pins = re.findall(pattern, manifest, re.M)
-              assert len(pins) == 1, (name, "expected one immutable manifest pin")
-              assert versions[name] == {"version": pins[0], "repository": url}, (name, versions[name])
+              assert pins == [release], (name, "expected one exact approved release")
+              assert versions[name] == release, (name, versions[name])
           value = versions["vibe-d"]
           assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", value), value
           actual = tuple(map(int, value.split(".")))

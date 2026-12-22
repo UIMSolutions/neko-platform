@@ -8,7 +8,7 @@
 		"during": "0.6.0",
 		"dxml": "0.4.5",
 		"dyaml": "0.10.0",
-		"eventcore": "0.9.40",
+		"eventcore": "0.9.41",
 		"gtk-d": "3.11.0",
 		"mir-linux-kernel": "1.2.1",
 		"openssl": "3.4.0",
@@ -17,15 +17,15 @@
 		"stdx-allocator": "2.77.5",
 		"taggedalgebraic": "1.0.1",
 		"tinyendian": "0.2.0",
-		"uim-foundation": {"version":"120210eac4acaf162152d300e982592b88e109b3","repository":"git+https://github.com/UIMSolutions/uim-foundation.git"},
-		"uim-framework": {"version":"d7c273ca8a88388d20f68ac801f1a4589ed067bb","repository":"git+https://github.com/UIMSolutions/uim-framework.git"},
+		"uim-foundation": "0.2.0",
+		"uim-framework": "26.12.3",
 		"unit-threaded": "2.2.6",
 		"vibe-container": "1.7.2",
-		"vibe-core": "2.15.0",
+		"vibe-core": "2.15.1",
 		"vibe-d": "0.10.7",
 		"vibe-http": "1.6.4",
 		"vibe-inet": "1.3.1",
-		"vibe-serialization": "1.2.0",
-		"vibe-stream": "1.5.1"
+		"vibe-serialization": "1.2.1",
+		"vibe-stream": "1.5.2"
 	}
 }

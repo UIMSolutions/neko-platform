@@ -12,6 +12,7 @@ static import std.file;
 import std.path : buildPath, dirName;
 import vibe.data.json;
 import neko.platform.ports.storages;
+public import neko.platform.persistence.storages.revisioned_memory;
 
 @safe:
 

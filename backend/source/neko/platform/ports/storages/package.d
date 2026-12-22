@@ -7,6 +7,7 @@
 /// documents, and blobs (file content) in folders.
 module neko.platform.ports.storages;
 
+public import neko.platform.ports.storages.revisioned;
 import vibe.data.json : Json;
 
 @safe:

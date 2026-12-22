@@ -128,7 +128,7 @@ MigrationPreflight inspectLegacyReservationPlan(string sourceAccountKey,
         return;
       }
       seen[directory] = true;
-      const ref d = landscape.directories[*entry - 1];
+      auto d = landscape.directories[*entry - 1];
       if (!d.manageEntitlements)
         issue("migration.hierarchy.delegationPolicy", node);
       directory = d.parent;

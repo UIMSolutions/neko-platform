@@ -1,12 +1,24 @@
 # UIM integration baseline
 
-Status: proposed, incremental migration.
+Status: incremental migration. The exact-release dependency alignment is a candidate until all six workflows pass.
 
 ## Observed baseline
-Neko declares uim-framework ~>26.11.3 and locks 26.11.3; its umbrella module publicly imports uim.oop and uim.service. Infrastructure also imports uim.jsons and uim.service. Foundation currently documents an initial version descriptor and no published stable DUB release. Do not introduce a mandatory unresolved Foundation dependency.
+
+The previous tested main used Git revisions `d7c273ca8a88388d20f68ac801f1a4589ed067bb`
+(Framework) and `120210eac4acaf162152d300e982592b88e109b3` (Foundation).
+Neko already has a Foundation-backed compatibility adapter for text identifiers.
+The candidate aligns with the released pair used by uim-domains:
+
+- uim-foundation 0.2.0 (exact version)
+- uim-framework 26.12.3 (exact version; itself requires Foundation 0.2.0)
+- vibe.d 0.10.7 remains the locked baseline
+
+The shared transitive versions are aligned with the successfully tested Domains
+lock; unrelated Neko lock entries are preserved. No new runtime dependency on
+uim-domains is introduced in this dependency-only change.
 
 ## Dependency direction
-Neko -> selected UIM Framework subpackages -> UIM Foundation (once migrated).
+Neko -> UIM Framework -> UIM Foundation. The planned integration adds a selected UIM Domains subpackage at the application boundary.
 Neko may directly use stable Foundation primitives where necessary. Foundation must not depend on Neko, Framework or vibe.d. Keep domain policy, account semantics, authorization and classification in Neko. Keep application ports and composition root; use adapters instead of leaking framework types into domain contracts.
 
 ## Migration gates
@@ -25,5 +37,21 @@ Neko may directly use stable Foundation primitives where necessary. Foundation m
 
 No claim of production readiness or security accreditation is made by this baseline.
 
-## Subpackage pilot
-The next change replaces the aggregate dependency with oop, service and jsons at the existing version constraint. At tag v26.11.3, service depends on errors, core and oop; errors depends on jsons and oop; oop depends on core. Keep the existing public umbrella imports until a complete symbol audit and successful compilation demonstrate that removing them is safe. The lockfile version remains unchanged; validate actual DUB resolution and all domain builds in CI before merging. Foundation remains deferred until a compatible versioned release exists.
+## Service provisioning integration: next gate
+
+After this candidate passes all six workflows (including immutable dependency
+resolution and both DMD/LDC builds), revalidate main. Then pin a tested
+uim-domains management package containing the service-instance quota validator.
+
+Keep the existing Neko catalogue, service assignments and rights intact:
+catalogue permissions are not provisioned service instances, and the legacy
+Landscape entitlement is not an authoritative hierarchical quota reservation.
+Map a trusted global account, tenant, subaccount and plan explicitly at the
+application boundary; never derive trust from arbitrary request fields or
+collapse tenant identity into an account key.
+
+UIM Domains owns the instance/binding lifecycles and quota snapshot checks.
+Neko owns authorization, security-domain isolation, provider/secret adapters
+and atomic persistence of the complete authorized reservation snapshot.
+Complete the integration with explicit migration and concurrency tests before
+exposing provisioning endpoints. No runtime provisioning is enabled by this PR.

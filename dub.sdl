@@ -57,4 +57,14 @@ configuration "secret" {
 	versions "DomainSecret"
 }
 
+// Test-only executable; the platform entry point is not linked into it.
+configuration "storage-process-test" {
+	targetType "executable"
+	targetName "revisioned-race-worker"
+	mainSourceFile "backend/tests/revisioned_race_worker.d"
+	sourceFiles "backend/tests/revisioned_race_worker.d"
+	excludedSourceFiles "backend/source/app.d"
+	versions "DomainOpen"
+}
+
 buildRequirements "allowWarnings"

@@ -19,9 +19,14 @@ protected directories and access controls.
 The test fixture exercises two independent store objects, stale revisions,
 reopening persisted records, key isolation, wrong-key and corrupt-file
 rejection, and exhaustion at ulong.max without modifying the record.
-It does not prove actual simultaneous multi-process execution, power-loss
-recovery or filesystem behavior outside the supported local Linux setup.
-Add process-race, crash-injection and operational tests before production.
+The LDC platform CI additionally builds a test-only executable and runs eight
+independent-process CAS races. Both workers read the same revision before a
+barrier releases them, then exactly one must commit and one must conflict.
+A fresh third process checks the winning record. This covers competing
+creation and updates, not power-loss recovery or other filesystem types.
+Crash-injection and operational tests remain required before production.
+To run locally on Linux: `dub build --config=storage-process-test` followed
+by `python3 backend/tests/revisioned_race.py build/revisioned-race-worker`.
 A failure after rename can leave a committed record; re-read and reconcile
 before retrying, including provider operations.
 

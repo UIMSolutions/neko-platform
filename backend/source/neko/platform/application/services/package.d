@@ -11,4 +11,5 @@ public:
   import neko.platform.application.services.fixedclock; 
   import neko.platform.application.services.sequentialids; 
   import neko.platform.application.services.systemclock; 
-  import neko.platform.application.services.uuidgenerator; 
+  import neko.platform.application.services.uuidgenerator;
+  import neko.platform.application.services.domainsprovisioning;

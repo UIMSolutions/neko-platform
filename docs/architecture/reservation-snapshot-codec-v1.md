@@ -16,9 +16,13 @@ service-owned filesystem and access controls are prerequisites, not encryption.
 
 Tests cover round-trip with a new codec object, rejection of malformed schemas,
 and the actual reservation transaction through memory and Linux file CAS
-(reopened store, same process). Independent-process typed codec, crash/power
-loss, approved baseline migration, authorization and provider orchestration
-remain separate gates. No production wiring is introduced.
+(reopened store, same process). The LDC CI additionally runs separate D
+processes through the typed codec, file CAS and actual reservation transaction.
+It checks a same-revision race, quota rejection after retry, and fresh readers
+after forced process termination before commit and after acknowledged commit.
+This does not inject a crash mid-write or simulate system power loss. Those
+remain separate gates, together with baseline migration, authorization and
+provider orchestration. No production wiring is introduced.
 
 Updating Domains entities requires reviewing the field schema and migration
 rather than changing v1 field order. Application logic additionally updates the

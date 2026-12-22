@@ -17,7 +17,8 @@ can use the directory. Separate deployment security domains need separate
 protected directories and access controls.
 
 The test fixture exercises two independent store objects, stale revisions,
-reopening persisted records, key isolation and corrupt-file rejection.
+reopening persisted records, key isolation, wrong-key and corrupt-file
+rejection, and exhaustion at ulong.max without modifying the record.
 It does not prove actual simultaneous multi-process execution, power-loss
 recovery or filesystem behavior outside the supported local Linux setup.
 Add process-race, crash-injection and operational tests before production.

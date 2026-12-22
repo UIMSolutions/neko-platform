@@ -7,11 +7,11 @@ version (linux) {
   import core.stdc.errno : errno, EINTR, ENOENT;
   import core.sys.posix.fcntl : open, O_RDONLY, O_RDWR, O_WRONLY, O_CREAT, O_EXCL,
       O_CLOEXEC, O_NOFOLLOW, O_DIRECTORY;
-  import core.sys.posix.unistd : close, read, write, fsync;
+  import core.sys.posix.unistd : close, read, write, fsync, unlink;
   import std.conv : to;
   import std.digest : toHexString, LetterCase;
   import std.digest.sha : sha256Of;
-  import std.file : exists, rename, remove;
+  import std.file : exists, rename;
   import std.path : absolutePath, buildPath;
   import std.string : toStringz;
   import std.uuid : randomUUID;
@@ -127,19 +127,16 @@ version (linux) {
 
     private void replaceDurably(string target, string data) {
       auto temp = target ~ "." ~ randomUUID().toString ~ ".tmp";
-      auto fd = open(temp.toStringz, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW,
+      auto tempPath = temp.toStringz;
+      auto fd = open(tempPath, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW,
           ownerReadWrite);
       if (fd < 0) throw new Exception("Could not create reservation snapshot temporary file");
       bool replaced;
       scope (exit) {
         if (fd >= 0) close(fd);
-        if (!replaced) {
-          try {
-            if (temp.exists) remove(temp);
-          } catch (Exception) {
-            // Best-effort cleanup; the original failure must remain visible.
-          }
-        }
+        // libc unlink returns an error code rather than throwing. Keep the
+        // original failure visible, and do not allocate during cleanup.
+        if (!replaced) unlink(tempPath);
       }
       size_t offset;
       while (offset < data.length) {
@@ -189,6 +186,25 @@ version (linux) {
     assert(reopened.readSnapshot(key).revision == 2);
     assert(reopened.compareAndSwap(key, 0, "{}").status == RevisionCommitStatus.conflict);
     assert(reopened.compareAndSwap(key, 2, "").status == RevisionCommitStatus.invalid);
+
+    // The full ulong range must round-trip without wrapping or replacing data.
+    enum fullKey = "tenant/full";
+    () @trusted {
+      writeFile(reopened.stemFor(fullKey) ~ ".json",
+        `{"key":"tenant/full","revision":"18446744073709551615","payload":"last"}`);
+    }();
+    assert(reopened.readSnapshot(fullKey) == RevisionedDocument(ulong.max, "last"));
+    auto exhausted = reopened.compareAndSwap(fullKey, ulong.max, "new");
+    assert(exhausted.status == RevisionCommitStatus.exhausted && exhausted.revision == ulong.max);
+    assert(reopened.readSnapshot(fullKey) == RevisionedDocument(ulong.max, "last"));
+
+    // A valid envelope at the wrong key must also fail closed.
+    () @trusted {
+      writeFile(reopened.stemFor(key) ~ ".json",
+        `{"key":"different-key","revision":"2","payload":"wrong"}`);
+    }();
+    assertThrown(reopened.readSnapshot(key));
+    assertThrown(reopened.compareAndSwap(key, 0, "{}"));
 
     // Corruption is not treated as an absent snapshot.
     () @trusted { writeFile(reopened.stemFor(key) ~ ".json", "not-json"); }();

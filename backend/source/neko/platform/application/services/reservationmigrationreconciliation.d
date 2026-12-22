@@ -184,7 +184,7 @@ MigrationPreflight reconcileLegacyCandidate(string sourceAccountKey,
 }
 
 unittest {
-  import neko.platform.domain.entities.landscape : LegacySub = Subaccount, Tenant, LegacyPlan = ServicePlan;
+  import neko.platform.domain.entities.landscape : LegacySub = Subaccount, Tenant, LegacyPlan = ServicePlan, Directory;
   import neko.platform.domain.enumerations.security : SecurityDomain;
   import neko.platform.application.services.reservationmigrationpreflight : LegacyTenantMapping;
   import neko.platform.application.services.reservationsnapshot : ReservationAccountPlanScope;
@@ -263,4 +263,30 @@ unittest {
       "migration.candidate.unitMismatch"));
   candidate.plan.unit = plan.unit;
   assert(reconcileLegacyCandidate("legacy-account", legacy, mapping, candidate, true).isCompatible);
+
+  Directory dir;
+  dir.key = "directory-01";
+  dir.manageEntitlements = true;
+  dir.entitlements = [LegacyGrant(plan.key, 5)];
+  legacy.directories = [dir];
+  legacy.subaccounts[0].directory = dir.key;
+  auto dirId = MigrationDirectoryId("000dir");
+  mapping.directories = [LegacyDirectoryMapping(dir.key, dirId)];
+  mapping.grants ~= LegacyGrantMapping("directory:" ~ dir.key, EntitlementId("000directorygrant"));
+  auto targetDir = AccountDirectory(scope_.tenant);
+  targetDir.id = dirId;
+  targetDir.globalAccountId = scope_.account;
+  targetDir.manageEntitlements = true;
+  candidate.directories = [targetDir];
+  candidate.subaccounts[0].parentDirectoryId = dirId;
+  auto directoryGrant = root;
+  directoryGrant.id = mapping.grants[2].targetId;
+  directoryGrant.directoryId = dirId;
+  directoryGrant.quotaAssigned = 5;
+  directoryGrant.quotaRemaining = 5;
+  candidate.entitlements ~= directoryGrant;
+  assert(reconcileLegacyCandidate("legacy-account", legacy, mapping, candidate, true).isCompatible);
+  mapping.directories ~= LegacyDirectoryMapping("unused", MigrationDirectoryId("extra"));
+  assert(has(reconcileLegacyCandidate("legacy-account", legacy, mapping, candidate, true),
+      "migration.candidate.directoryCount"));
 }

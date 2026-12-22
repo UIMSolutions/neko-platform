@@ -92,7 +92,9 @@ private template schemaFields(T) {
 private JSONValue[] expectArray(JSONValue node) {
   if (node.type != JSONType.array)
     throw new Exception("Expected reservation schema array");
-  return node.array;
+  // Phobos exposes array as an @system ref accessor. The tag is checked
+  // first; return the GC-backed slice by value, never the ref into node.
+  return (() @trusted => node.array)();
 }
 
 private string expectString(JSONValue node) {
@@ -274,6 +276,8 @@ unittest {
   assert(roundtrip.account.customProperties["a"] == "00001");
   assertThrown(codec.decode(`["unexpected",[]]`));
   assertThrown(codec.decode(`["neko.reservation.snapshot.v1",[]]`));
+  assertThrown(codec.decode(`["neko.reservation.snapshot.v1",{}]`));
+  assertThrown(expectArray(JSONValue("not-an-array")));
   assertThrown(decodeValue!int(JSONValue("01")));
   assertThrown(decodeValue!ServiceInstanceStatus(JSONValue("unknown")));
   assertThrown(decodeValue!(string[string])(parseJSON(`[["x","a"],["x","b"]]`)));

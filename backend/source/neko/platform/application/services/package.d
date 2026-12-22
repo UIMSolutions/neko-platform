@@ -13,3 +13,4 @@ public:
   import neko.platform.application.services.systemclock; 
   import neko.platform.application.services.uuidgenerator;
   import neko.platform.application.services.domainsprovisioning;
+  import neko.platform.application.services.reservationsnapshot;

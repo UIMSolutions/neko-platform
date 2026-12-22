@@ -17,6 +17,10 @@
 		"stdx-allocator": "2.77.5",
 		"taggedalgebraic": "1.0.1",
 		"tinyendian": "0.2.0",
+		"uim-domains": {
+			"version": "53b001af49aa73cf5d3206c285c47937ad03ee05",
+			"repository": "git+https://github.com/UIMSolutions/uim-domains.git"
+		},
 		"uim-foundation": "0.2.0",
 		"uim-framework": "26.12.3",
 		"unit-threaded": "2.2.6",

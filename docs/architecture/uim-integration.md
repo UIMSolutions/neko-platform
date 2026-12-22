@@ -1,6 +1,6 @@
 # UIM integration baseline
 
-Status: incremental migration. The exact-release dependency alignment is a candidate until all six workflows pass.
+Status: dependency alignment merged in #14; the Domains provisioning pilot is a candidate.
 
 ## Observed baseline
 
@@ -14,8 +14,7 @@ The candidate aligns with the released pair used by uim-domains:
 - vibe.d 0.10.7 remains the locked baseline
 
 The shared transitive versions are aligned with the successfully tested Domains
-lock; unrelated Neko lock entries are preserved. No new runtime dependency on
-uim-domains is introduced in this dependency-only change.
+lock; unrelated Neko lock entries are preserved. The pilot adds only the Domains management subpackage at the tested commit `53b001af49aa73cf5d3206c285c47937ad03ee05`. Existing runtime endpoints and persistence are unchanged.
 
 ## Dependency direction
 Neko -> UIM Framework -> UIM Foundation. The planned integration adds a selected UIM Domains subpackage at the application boundary.
@@ -37,11 +36,19 @@ Neko may directly use stable Foundation primitives where necessary. Foundation m
 
 No claim of production readiness or security accreditation is made by this baseline.
 
-## Service provisioning integration: next gate
+## Service provisioning integration: adapter pilot
 
-After this candidate passes all six workflows (including immutable dependency
-resolution and both DMD/LDC builds), revalidate main. Then pin a tested
-uim-domains management package containing the service-instance quota validator.
+The application module `domainsprovisioning` calls the actual UIM Domains
+service-instance quota validator, then checks the proposed creating instance,
+active scope and provisionable plan. It uses explicitly resolved typed IDs.
+The legacy quota amount adapter maps -1 to the unlimited flag, rejects
+nonpositive finite values and int overflow, and does not change usage.
+No implicit mapping of the local default tenant or transparent directory
+hierarchies is introduced. Issue #15 tracks the authoritative mapping,
+snapshot persistence and migration work.
+
+All six workflows on the exact candidate and preceding main must pass before
+merging. The external package resolution and lockfile gate are mandatory.
 
 Keep the existing Neko catalogue, service assignments and rights intact:
 catalogue permissions are not provisioned service instances, and the legacy

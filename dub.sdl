@@ -6,6 +6,8 @@ dependency "dyaml" version="~>0.10.0"
 // Exact released pair shared with uim-domains; no moving branch dependencies.
 dependency "uim-framework" version="==26.12.3"
 dependency "uim-foundation" version="==0.2.0"
+// Tested Domains main after service-instance quota reconciliation; never use ~main.
+dependency "uim-domains:management" repository="git+https://github.com/UIMSolutions/uim-domains.git" version="53b001af49aa73cf5d3206c285c47937ad03ee05"
 targetType "executable"
 targetPath "build"
 targetName "neko_platform"

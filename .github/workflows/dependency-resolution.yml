@@ -25,6 +25,11 @@ jobs:
               pins = re.findall(pattern, manifest, re.M)
               assert pins == [release], (name, "expected one exact approved release")
               assert versions[name] == release, (name, versions[name])
+          domains_pin = "53b001af49aa73cf5d3206c285c47937ad03ee05"
+          domains_url = "git+https://github.com/UIMSolutions/uim-domains.git"
+          declaration = 'dependency "uim-domains:management" repository="' + domains_url + '" version="' + domains_pin + '"'
+          assert manifest.splitlines().count(declaration) == 1
+          assert versions["uim-domains"] == {"version": domains_pin, "repository": domains_url}
           value = versions["vibe-d"]
           assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", value), value
           actual = tuple(map(int, value.split(".")))

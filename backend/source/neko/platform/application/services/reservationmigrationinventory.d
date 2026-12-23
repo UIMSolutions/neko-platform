@@ -251,8 +251,27 @@ unittest {
   evidence.bindings = [observedBinding, observedBinding];
   assert(has(check(), "migration.inventory.bindingDuplicate"));
   evidence.bindings = [observedBinding];
+  auto surplusBinding = observedBinding;
+  surplusBinding.id = ServiceBindingId("surplus");
+  evidence.bindings ~= surplusBinding;
+  assert(has(check(), "migration.inventory.bindingSurplus"));
+  evidence.bindings = [observedBinding];
+  evidence.bindings[0].account = GlobalAccountId("foreign");
+  assert(has(check(), "migration.inventory.bindingScope"));
+  evidence.bindings[0] = observedBinding;
   evidence.bindings[0].providerReference = "another-ref";
   assert(has(check(), "migration.inventory.bindingMismatch"));
   evidence.bindings[0] = observedBinding;
   assert(check().isCompatible);
+
+  // Valid empty baseline: same evidence scope and revisions are mandatory.
+  candidate.instances = [];
+  candidate.bindings = [];
+  candidate.entitlements[1].quotaUsed = 0;
+  candidate.entitlements[1].quotaRemaining = 5;
+  evidence.instances = [];
+  evidence.bindings = [];
+  assert(check().isCompatible);
+  evidence.sourceRevision = "other-source";
+  assert(has(check(), "migration.inventory.scopeOrRevision"));
 }

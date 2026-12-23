@@ -203,7 +203,9 @@ unittest {
   assert(matchesReservationMigrationManifest(context, retained, prepared.manifest, prepared.payload));
   assert(!matchesReservationMigrationManifest(context, retained, prepared.manifest, prepared.payload ~ " "));
   assert(!matchesReservationMigrationManifest(context, "", prepared.manifest, prepared.payload));
-  assert(!matchesReservationMigrationManifest(context, retained, ReservationMigrationManifest.init, prepared.payload));
+  // D ref parameters require addressable values, including negative test fixtures.
+  ReservationMigrationManifest emptyManifest;
+  assert(!matchesReservationMigrationManifest(context, retained, emptyManifest, prepared.payload));
 
   auto changedContext = context;
   changedContext.mappingRevision = "mapping-002";

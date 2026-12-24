@@ -67,14 +67,14 @@ unittest {
 
   auto rules = new DocumentIpRuleRepository(new MemoryDocumentStore);
   IpRule r;
-  r.id = IpRuleId("1");
+  r.id = IpRuleId.fromValue("1");
   r.network = IpNetwork("2001:DB8::/32");
   r.action = IpAction.allow;
   r.scope_ = NetworkScope.api;
   rules.save(r);
   IpRule back;
-  assert(rules.tryGet(IpRuleId("1"), back) && back.network.toString == "2001:db8::/32");
-  assert(back.action == IpAction.allow && back.scope_ == NetworkScope.api && rules.remove(IpRuleId("1")));
+  assert(rules.tryGet(IpRuleId.fromValue("1"), back) && back.network.toString == "2001:db8::/32");
+  assert(back.action == IpAction.allow && back.scope_ == NetworkScope.api && rules.remove(IpRuleId.fromValue("1")));
 }
 
 ///
@@ -83,14 +83,14 @@ unittest {
 
   auto repo = new DocumentServiceRepository(new MemoryDocumentStore);
   PlatformService s;
-  s.id = ServiceId("1");
+  s.id = ServiceId.fromValue("1");
   s.name = ServiceName("alpha");
   repo.save(s);
 
   PlatformService found;
   assert(repo.tryGetByName("alpha", found) && found.id.value == "1");
   assert(repo.all.length == 1);
-  assert(repo.remove(ServiceId("1")) && !repo.remove(ServiceId("1")));
+  assert(repo.remove(ServiceId.fromValue("1")) && !repo.remove(ServiceId.fromValue("1")));
 }
 
 ///
@@ -99,7 +99,7 @@ unittest {
 
   auto repo = new DocumentUserRepository(new MemoryDocumentStore);
   UserAccount a;
-  a.id = AccountId("1");
+  a.id = AccountId.fromValue("1");
   a.userName = UserName("jane");
   a.roles = [adminRole];
   a.passwordHash = "h";
@@ -107,5 +107,5 @@ unittest {
 
   UserAccount found;
   assert(repo.tryGetByName("jane", found) && found.isAdmin && found.passwordHash == "h");
-  assert(repo.remove(AccountId("1")) && repo.all.length == 0);
+  assert(repo.remove(AccountId.fromValue("1")) && repo.all.length == 0);
 }

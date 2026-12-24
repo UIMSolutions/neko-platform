@@ -60,7 +60,7 @@ class TransferPackagesUseCase : ITransferPackagesUseCase {
     requireSize(request.payload.length);
 
     TransferPackage pkg;
-    pkg.id = TransferId(ids.newId);
+    pkg.id = TransferId.fromValue(ids.newId);
     pkg.name = name;
     pkg.direction = TransferDirection.outbound;
     pkg.sourceDomain = policy.platformDomain;
@@ -113,7 +113,7 @@ class TransferPackagesUseCase : ITransferPackagesUseCase {
 
   private TransferPackage load(string id) {
     TransferPackage pkg;
-    if (!transfers.tryGet(TransferId(id), pkg))
+    if (!transfers.tryGet(TransferId.fromValue(id), pkg))
       throw new NotFoundException("Transfer", id);
     return pkg;
   }

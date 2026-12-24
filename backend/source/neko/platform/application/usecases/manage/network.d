@@ -47,7 +47,7 @@ class ManageNetworkUseCase : IManageNetworkUseCase {
 
   IpRuleDto add(AddIpRuleRequest request, string actor, string actorAddress) {
     IpRule rule;
-    rule.id = IpRuleId(ids.newId);
+    rule.id = IpRuleId.fromValue(ids.newId);
     rule.network = IpNetwork(request.network);
     rule.action = parseAction(request.action);
     rule.scope_ = parseScope(request.scope_);
@@ -69,7 +69,7 @@ class ManageNetworkUseCase : IManageNetworkUseCase {
 
   void remove(string id, string actor, string actorAddress) {
     IpRule rule;
-    if (!rules.tryGet(IpRuleId(id.strip), rule))
+    if (!rules.tryGet(IpRuleId.fromValue(id.strip), rule))
       throw new NotFoundException("IP rule", id);
     IpRule[] rest;
     foreach (r; rules.all)

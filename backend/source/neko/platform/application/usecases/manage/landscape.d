@@ -1517,7 +1517,7 @@ unittest {
 
   // removal rules: not with files, not while entitled
   StoredFile f;
-  f.id = FileId("f1");
+  f.id = FileId.fromValue("f1");
   f.subaccount = "shop-prod";
   fileRepo.save(f);
   assert(uc.node("subaccount:shop-prod").files == 1);

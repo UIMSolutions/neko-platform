@@ -80,12 +80,12 @@ int serve(PlatformInstance instance) {
   parts.instance = instance;
   auto level = parseLogLevel(config.logLevel);
   parts.logBuffer = new LogBuffer(500, level);
-  registerLogger(cast(shared) parts.logBuffer);
+  registerLogger(cast(shared)parts.logBuffer);
   parts.logDir = config.effectiveLogDir(selfDomain);
   DailyLogFile accessFile;
   if (parts.logDir.length) {
-    registerLogger(cast(shared) new FileLogWriter(new DailyLogFile(parts.logDir, "platform", "log",
-      config.logRetentionDays), level));
+    registerLogger(cast(shared)new FileLogWriter(new DailyLogFile(parts.logDir, "platform", "log",
+        config.logRetentionDays), level));
     if (config.accessLog)
       accessFile = new DailyLogFile(parts.logDir, "access", "ndjson", config.logRetentionDays);
   }
@@ -106,8 +106,8 @@ int serve(PlatformInstance instance) {
     return app;
   }
 
-  auto dispatcher = new GlobalAccountDispatcher(instance.accounts, (string key) @safe => cast(HTTPServerRequestHandler)
-    appOf(key).router);
+  auto dispatcher = new GlobalAccountDispatcher(instance.accounts, (string key) @safe => cast(
+      HTTPServerRequestHandler)appOf(key).router);
 
   // Network security: client addresses (trusted proxies), traffic per
   // client, IP lists (of the default global account: the operator's), bans,
@@ -117,7 +117,8 @@ int serve(PlatformInstance instance) {
   parts.traffic = new TrafficMonitor;
   parts.bans = new BanList(config.banAfterViolations, config.banMinutes.minutes);
   auto firewall = new Firewall(dispatcher, addresses, def.network, new WafInspector,
-    new RateLimiter(config.rateLimitPerMinute), parts.bans, parts.traffic, parseFirewallMode(config.firewallMode),
+    new RateLimiter(config.rateLimitPerMinute), parts.bans, parts.traffic, parseFirewallMode(
+      config.firewallMode),
     config.restPath, config.odataPath);
   auto handler = new RequestMonitor(firewall, parts.metrics, config.accessLog, accessFile, config.restPath,
     config.odataPath, addresses, parts.traffic);
@@ -157,9 +158,11 @@ int serve(PlatformInstance instance) {
       appOf(e.key);
   auto errorPages = webErrorPages(main.guard, (string path) @safe => parts.security.isApi(path));
 
-  logInfo("%s — domain %s (export=%s, import=%s), %s global account(s), storage %s, files %s, logs %s, config from %s",
+  logInfo(
+    "%s — domain %s (export=%s, import=%s), %s global account(s), storage %s, files %s, logs %s, config from %s",
     config.serviceName, selfDomain.label, selfDomain.canExport, selfDomain.canImport, instance.accounts.list().length,
-    def.store.describe, def.blobs.describe, parts.logDir.length ? parts.logDir : "console only",
+    def.store.describe, def.blobs.describe, parts.logDir.length ? parts.logDir
+      : "console only",
     config.sources.join(" → "));
   foreach (e; instance.accounts.list())
     logInfo("  Global account %s%s — hosts %s, data %s", e.key, e.isDefault ? " (default)" : "",
@@ -200,14 +203,17 @@ AccountApp buildAccountApp(ref InstanceParts parts, PlatformContainer c) @safe {
   // Order matters: middleware first, the static catch-all last.
   parts.security.registerRoutes(router);
   // The tenant, space and region of every service call (headers, host name).
-  new CallContextMiddleware(c.landscape, c.account.key, config.restPath, config.odataPath).registerRoutes(router);
+  new CallContextMiddleware(c.landscape, c.account.key, config.restPath, config.odataPath)
+    .registerRoutes(router);
   (new Health_Controller(config, selfDomain)).registerRoutes(router);
-  router.get("/metrics", &(new MetricsController(parts.metrics, parts.logBuffer, c.events, c.files, config.metricsToken,
-    selfDomain.label, parts.traffic, parts.bans)).handle);
+  router.get("/metrics", &(new MetricsController(parts.metrics, parts.logBuffer, c.events, c.files, config
+      .metricsToken,
+      selfDomain.label, parts.traffic, parts.bans)).handle);
   if (parts.socket !is null)
     parts.socket.registerRoutes(router);
   router.registerPlatformRestApi(c.services, c.health, c.transfers, c.overview, config.restPath);
-  new PlatformODataController(c.services, c.health, c.transfers, c.overview, config.odataPath).registerRoutes(router);
+  new PlatformODataController(c.services, c.health, c.transfers, c.overview, config.odataPath)
+    .registerRoutes(router);
 
   // "/" (to the pages), public files at /media/* and the server-rendered
   // pages with sign-in: vibe.d web interfaces with access
@@ -216,7 +222,7 @@ AccountApp buildAccountApp(ref InstanceParts parts, PlatformContainer c) @safe {
   bootstrapAdministrator(c);
   auto sessions = new WebSessions(c.passwords, c.clock, config.sessionIdleMinutes.minutes);
   auto guard = new WebGuard(sessions, c.authentication, c.account.isDefault ? config.serviceName
-    : c.account.name ~ " · " ~ config.serviceName, selfDomain.label, key);
+      : c.account.name ~ " · " ~ config.serviceName, selfDomain.label, key);
   auto landscape = c.landscape;
   guard.grants = (string user) @safe => landscape.grantedRights(user);
   app.guard = guard;
@@ -226,7 +232,8 @@ AccountApp buildAccountApp(ref InstanceParts parts, PlatformContainer c) @safe {
   pages.monitoring = new MonitoringWeb(guard, parts.metrics, parts.logBuffer, c.events, c.files, parts.logDir,
     config.accessLog);
   pages.security = new SecurityWeb(guard, c.network, parts.traffic, parts.bans, FirewallInfo(config.firewallMode,
-    config.rateLimitPerMinute, config.banAfterViolations, config.banMinutes, config.trustedProxies), c.events);
+      config.rateLimitPerMinute, config.banAfterViolations, config.banMinutes, config
+      .trustedProxies), c.events);
   pages.landscape = new LandscapeWeb(guard, c.landscape, c.billing);
   pages.files = new FilesWeb(guard, c.files, config.maxUploadBytes);
   pages.users = new UsersWeb(guard, c.users, c.roles);
@@ -289,15 +296,19 @@ void logEndpoints(PlatformConfig config, FrontendController frontend) {
   logInfo("  REST   %s{overview,services,transfers}", config.restPath);
   logInfo("  OData  %s/$metadata", config.odataPath);
   logInfo("  Home   / (to /login or /start), /media/<subaccount>/<id> (public files)");
-  logInfo("  Web    /login, /status, /monitoring, /security, /landscape (…/assignments, …/recovery, …/billing), "
+  logInfo(
+    "  Web    /login, /status, /monitoring, /security, /landscape (…/assignments, …/recovery, …/billing), "
       ~ "/files, /users, /roles, /accounts, /account");
-  logInfo("  Calls  %scontext; X-Neko-Global-Account, X-Neko-Subaccount, X-Neko-Tenant, X-Neko-Space → X-Neko-Region",
+  logInfo(
+    "  Calls  %scontext; X-Neko-Global-Account, X-Neko-Subaccount, X-Neko-Tenant, X-Neko-Space → X-Neko-Region",
     config.restPath);
   logInfo("  Guard  firewall %s, rate limit %s/min, IP rules in %s", config.firewallMode,
     config.rateLimitPerMinute, config.storage == "file" ? "iprules.json" : "memory");
-  logInfo("  Ops    /health, /metrics (Prometheus), /api/v1/info%s", config.transport == "unix" ? ", /api/v1/socket" : "");
+  logInfo("  Ops    /health, /metrics (Prometheus), /api/v1/info%s", config.transport == "unix" ? ", /api/v1/socket"
+      : "");
   if (frontend.available)
     logInfo("  Fiori  /index.html (%s)", frontend.location);
   else
-    logInfo("  Fiori  not served (no frontend/index.html found; use the approuter or set frontendDir)");
+    logInfo(
+      "  Fiori  not served (no frontend/index.html found; use the approuter or set frontendDir)");
 }

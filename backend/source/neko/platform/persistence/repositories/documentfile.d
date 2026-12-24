@@ -54,13 +54,13 @@ unittest {
 
   auto repo = new DocumentFileRepository(new MemoryDocumentStore);
   StoredFile f;
-  f.id = FileId("1");
+  f.id = FileId.fromValue("1");
   f.subaccount = "shop-prod";
   repo.save(f);
 
   StoredFile found;
-  assert(repo.tryGet(FileId("1"), found) && found.subaccount == "shop-prod");
+  assert(repo.tryGet(FileId.fromValue("1"), found) && found.subaccount == "shop-prod");
   assert(repo.ofSubaccount("shop-prod").length == 1);
-  assert(repo.remove(FileId("1")) && !repo.remove(FileId("1")));
+  assert(repo.remove(FileId.fromValue("1")) && !repo.remove(FileId.fromValue("1")));
 }
 

@@ -56,6 +56,7 @@ struct TransferPolicy {
 ///
 unittest {
   TransferPackage pkg;
+  pkg.id = "t1";
   pkg.name = "report";
   pkg.sourceDomain = SecurityDomain.open;
   pkg.targetDomain = SecurityDomain.confidential;

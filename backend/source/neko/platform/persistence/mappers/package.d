@@ -48,7 +48,7 @@ ServiceRecord toRecord(const PlatformService s) {
 
 PlatformService toEntity(const ServiceRecord r) {
   PlatformService s;
-  s.id = ServiceId(r.id);
+  s.id = ServiceId.fromValue(r.id);
   s.name = ServiceName(r.name);
   s.description = r.description;
   s.classification = toDomain(r.classification);
@@ -69,7 +69,7 @@ TransferRecord toRecord(const TransferPackage t) {
 
 TransferPackage toEntity(const TransferRecord r) {
   TransferPackage t;
-  t.id = TransferId(r.id);
+  t.id = TransferId.fromValue(r.id);
   t.name = r.name;
   t.direction = toEnum(r.direction, TransferDirection.inbound);
   t.sourceDomain = toDomain(r.sourceDomain);
@@ -92,7 +92,7 @@ UserRecord toRecord(const UserAccount a) {
 
 UserAccount toEntity(const UserRecord r) {
   UserAccount a;
-  a.id = AccountId(r.id);
+  a.id = AccountId.fromValue(r.id);
   a.userName = UserName(r.userName);
   a.displayName = r.displayName;
   a.email = r.email;
@@ -145,7 +145,7 @@ FileRecord toRecord(const StoredFile f) {
 
 StoredFile toEntity(const FileRecord r) {
   StoredFile f;
-  f.id = FileId(r.id);
+  f.id = FileId.fromValue(r.id);
   // until the migration ran: the site, which names the old content folder
   f.subaccount = r.subaccount.length ? r.subaccount : r.site;
   f.name = r.name;
@@ -170,7 +170,7 @@ IpRuleRecord toRecord(const IpRule r) {
 /// than to silently drop a deny rule.
 IpRule toEntity(const IpRuleRecord r) {
   IpRule rule;
-  rule.id = IpRuleId(r.id);
+  rule.id = IpRuleId.fromValue(r.id);
   rule.network = IpNetwork(r.network);
   rule.action = toEnum(r.action, IpAction.deny);
   rule.scope_ = toEnum(r.scope_, NetworkScope.all);
@@ -350,7 +350,7 @@ unittest {
   import std.datetime.systime : Clock;
 
   PlatformService s;
-  s.id = ServiceId("1");
+  s.id = ServiceId.fromValue("1");
   s.name = ServiceName("alpha");
   s.classification = SecurityDomain.confidential;
   s.status = ServiceStatus.suspended;

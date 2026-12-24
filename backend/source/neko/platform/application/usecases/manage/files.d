@@ -69,7 +69,7 @@ class ManageFilesUseCase : IManageFilesUseCase {
     auto key = s.key;
     auto now = clock.now;
     StoredFile file;
-    file.id = FileId(ids.newId);
+    file.id = FileId.fromValue(ids.newId);
     file.subaccount = key;
     file.rename(request.name, now);
     file.describe(request.description, now);
@@ -132,7 +132,7 @@ class ManageFilesUseCase : IManageFilesUseCase {
 
   bool tryOpenPublic(string subaccount, string id, out FileContent result) {
     StoredFile file;
-    if (!files.tryGet(FileId(id.strip), file) || !file.isPublic || file.subaccount != subaccount)
+    if (!files.tryGet(FileId.fromValue(id.strip), file) || !file.isPublic || file.subaccount != subaccount)
       return false;
     Subaccount s;
     if (!landscape.load().trySubaccount(subaccount, s))
@@ -207,7 +207,7 @@ class ManageFilesUseCase : IManageFilesUseCase {
 
   private StoredFile load(string id, string actor) {
     StoredFile file;
-    if (!files.tryGet(FileId(id.strip), file) || !mayAccessSubaccount(landscape.load(), actor, file.subaccount))
+    if (!files.tryGet(FileId.fromValue(id.strip), file) || !mayAccessSubaccount(landscape.load(), actor, file.subaccount))
       throw new NotFoundException("File", id);
     return file;
   }

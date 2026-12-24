@@ -5,6 +5,10 @@
 *****************************************************************************************************************/
 module neko.platform.domain.types.id;
 
+import std.algorithm : all, canFind, startsWith;
+import std.ascii : isAlphaNum;
+import std.string : strip;
+import neko.platform.domain.exceptions;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 @safe:
@@ -39,10 +43,13 @@ struct Id(string kind) {
   }
 }
 
-alias ServiceId = Id!"service";
-alias TransferId = Id!"transfer";
-alias AccountId = Id!"account";
-alias FileId = Id!"file";
+alias ServiceId = StringId!"Service";
+alias TransferId = StringId!"Transfer";
+/// Web user account (not UserId: uim.service already defines that name).
+alias AccountId = StringId!"Account";
+
+/// A file of a subaccount's library.
+alias FileId = StringId!"File";
 
 unittest {
   static assert(!is(ServiceId == TransferId));
@@ -59,4 +66,15 @@ unittest {
   assert(TransferId("transfer-456").value == "transfer-456");
   assert(AccountId("admin").value == "admin");
   assert(FileId("file-1").value == "file-1");
+}
+
+///
+unittest {
+  ServiceId sid;
+  sid = "service-123";
+  assert(!sid.isNull());
+
+  TransferId tid;
+  tid = "transfer-456";
+  assert(!tid.isNull());
 }

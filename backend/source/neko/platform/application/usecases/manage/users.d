@@ -13,6 +13,8 @@ import neko.platform.domain;
 import neko.platform.application.dtos;
 import neko.platform.application.usecases.access;
 import neko.platform.ports;
+import std.stdio;
+import std.uuid : randomUUID;
 
 @safe:
 
@@ -59,7 +61,7 @@ class ManageUsersUseCase : IManageUsersUseCase, IAuthenticateUseCase {
 
   bool tryActive(string id, out UserDto user) {
     UserAccount account;
-    if (id.length == 0 || !users.tryGet(AccountId(id), account) || !account.active)
+    if (id.length == 0 || !users.tryGet(AccountId.fromValue(id), account) || !account.active)
       return false;
     // Rights are resolved on every request: role changes apply at once.
     user = dto(account);
@@ -74,12 +76,12 @@ class ManageUsersUseCase : IManageUsersUseCase, IAuthenticateUseCase {
       password = hasher.randomSecret()[0 .. 20];
       result.generatedPassword = password;
     }
-    CreateUserRequest r;
-    r.userName = userName.length > 0 ? userName : "admin";
-    r.password = password;
-    r.displayName = "Administrator";
-    r.roles = [adminRole];
-    auto created = create(r, "system");
+    CreateUserRequest request;
+    request.userName = userName.length > 0 ? userName : "admin";
+    request.password = password;
+    request.displayName = "Administrator";
+    request.roles = [adminRole];
+    auto created = create(request, "system");
     result.created = true;
     result.userName = created.userName;
     return result;
@@ -108,7 +110,9 @@ class ManageUsersUseCase : IManageUsersUseCase, IAuthenticateUseCase {
 
     auto now = clock.now;
     UserAccount account;
-    account.id = AccountId(ids.newId);
+    account.id = randomUUID.toString;
+    writeln("Creating user account");
+    writeln("Creating user account " ~ account.id.value ~ " for '" ~ name.value ~ "'");
     account.userName = name;
     account.createdAt = now;
     account.changeProfile(request.displayName, request.email, now);
@@ -207,7 +211,7 @@ class ManageUsersUseCase : IManageUsersUseCase, IAuthenticateUseCase {
 
   private UserAccount load(string id) {
     UserAccount account;
-    if (!users.tryGet(AccountId(id), account))
+    if (!users.tryGet(AccountId.fromValue(id), account))
       throw new NotFoundException("User", id);
     return account;
   }

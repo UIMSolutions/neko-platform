@@ -61,7 +61,7 @@ TransferPackage fromDocument(string text) {
     throw new ValidationException("Unsupported transfer format '" ~ field("format") ~ "'");
 
   TransferPackage pkg;
-  pkg.id = TransferId(field("id"));
+  pkg.id = TransferId.fromValue(field("id"));
   pkg.name = field("name");
   if (!tryParseSecurityDomain(field("sourceDomain"), pkg.sourceDomain))
     throw new ValidationException("Unknown source domain '" ~ field("sourceDomain") ~ "'");
@@ -77,7 +77,7 @@ TransferPackage fromDocument(string text) {
   }
   pkg.payload = field("payload");
   pkg.checksum = field("checksum");
-  if (pkg.id.isEmpty)
+  if (pkg.id.isNull)
     throw new ValidationException("Transfer document has an empty id");
   pkg.direction = TransferDirection.inbound;
   return pkg;
@@ -85,7 +85,7 @@ TransferPackage fromDocument(string text) {
 ///
 unittest {
   TransferPackage pkg;
-  pkg.id = TransferId("t1");
+  pkg.id = TransferId.fromValue("t1");
   pkg.name = "n";
   pkg.sourceDomain = SecurityDomain.open;
   pkg.targetDomain = SecurityDomain.secret;

@@ -1,41 +1,21 @@
 name "neko-platform"
 description "Multi-client service platform with security domains (open, restricted, confidential, secret)"
+authors "Ozan Nurettin Süel"
+copyright "Ozan Nurettin Süel"
 license "Apache-2.0"
 dependency "vibe-d" version="~>0.10.7"
+dependency "uim-domains" version="~>0.2.0"
 dependency "dyaml" version="~>0.10.0"
-// Exact released pair shared with uim-domains; no moving branch dependencies.
-dependency "uim-framework" version="==26.12.3"
-dependency "uim-foundation" version="==0.2.0"
-// Tested Domains main after service-instance quota reconciliation; never use ~main.
-dependency "uim-domains:management" repository="git+https://github.com/UIMSolutions/uim-domains.git" version="53b001af49aa73cf5d3206c285c47937ad03ee05"
+dependency "uim-foundation" version="0.2.0"
+dependency "uim-framework" version="26.12.3"
 targetType "executable"
 targetPath "build"
 targetName "neko_platform"
-authors "Ozan Nurettin Süel"
-copyright "Ozan Nurettin Süel"
-copyrightYear 2026
-
 mainSourceFile "backend/source/app.d"
 sourcePaths "backend/source"
 importPaths "backend/source"
 stringImportPaths "backend/views" "backend/assets"
-
-// dependency ":authentication" version="*"
-// dependency ":authorization" version="*"
-// dependency ":connectivity" version="*"
-// dependency ":database" version="*"
-// dependency ":management" version="*"
-// dependency ":objects" version="*"
-// dependency ":provisioning" version="*"
-
-// subPackage "services/authentication/backend"
-// subPackage "services/authorization/backend"
-// subPackage "services/connectivity/backend"
-// subPackage "services/database/backend"
-// subPackage "services/management/backend"
-// subPackage "services/objects/backend"
-// subPackage "services/provisioning/backend"
-
+buildRequirements "allowWarnings"
 configuration "open" {
 	targetType "executable"
 	targetName "platform-open"
@@ -56,8 +36,6 @@ configuration "secret" {
 	targetName "platform-secret"
 	versions "DomainSecret"
 }
-
-// Test-only executable; the platform entry point is not linked into it.
 configuration "storage-process-test" {
 	targetType "executable"
 	targetName "revisioned-race-worker"
@@ -66,5 +44,3 @@ configuration "storage-process-test" {
 	excludedSourceFiles "backend/source/app.d"
 	versions "DomainOpen"
 }
-
-buildRequirements "allowWarnings"

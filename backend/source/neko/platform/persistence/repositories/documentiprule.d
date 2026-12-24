@@ -46,13 +46,13 @@ unittest {
 
   auto repo = new DocumentIpRuleRepository(new MemoryDocumentStore);
   IpRule r;
-  r.id = IpRuleId("1");
+  r.id = IpRuleId.fromValue("1");
   r.network = IpNetwork("2001:DB8::/32");
   r.action = IpAction.allow;
   r.scope_ = NetworkScope.api;
   repo.save(r);
 
   IpRule found;
-  assert(repo.tryGet(IpRuleId("1"), found) && found.network.toString == "2001:db8::/32");
-  assert(found.action == IpAction.allow && found.scope_ == NetworkScope.api && repo.remove(IpRuleId("1")));
+  assert(repo.tryGet(IpRuleId.fromValue("1"), found) && found.network.toString == "2001:db8::/32");
+  assert(found.action == IpAction.allow && found.scope_ == NetworkScope.api && repo.remove(IpRuleId.fromValue("1")));
 }

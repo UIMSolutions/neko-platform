@@ -28,7 +28,7 @@ class CheckServiceHealthUseCase : ICheckServiceHealthUseCase {
 
   ServiceDto check(string id) {
     PlatformService service;
-    if (!services.tryGet(ServiceId(id), service))
+    if (!services.tryGet(ServiceId.fromValue(id), service))
       throw new NotFoundException("Service", id);
     if (!service.isMonitored)
       throw new InvalidStateTransitionException("Service '" ~ service.name.value
@@ -72,12 +72,12 @@ unittest {
 
   auto repo = new FakeServices;
   PlatformService s;
-  s.id = ServiceId("a");
+  s.id = ServiceId.fromValue("a");
   s.name = ServiceName("alpha");
   s.endpoint = ServiceEndpoint("http://127.0.0.1:1", "");
   s.status = ServiceStatus.active;
   repo.save(s);
-  s.id = ServiceId("b");
+  s.id = ServiceId.fromValue("b");
   s.name = ServiceName("beta");
   s.status = ServiceStatus.suspended;
   repo.save(s);

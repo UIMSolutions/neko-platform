@@ -60,7 +60,7 @@ class ManageServicesUseCase : IManageServicesUseCase {
 
     auto now = clock.now;
     PlatformService service;
-    service.id = ServiceId(ids.newId);
+    service.id = ServiceId.fromValue(ids.newId);
     service.name = name;
     service.description = request.description;
     service.classification = classification;
@@ -115,7 +115,7 @@ class ManageServicesUseCase : IManageServicesUseCase {
 
   private PlatformService load(string id) {
     PlatformService service;
-    if (!services.tryGet(ServiceId(id), service))
+    if (!services.tryGet(ServiceId.fromValue(id), service))
       throw new NotFoundException("Service", id);
     return service;
   }

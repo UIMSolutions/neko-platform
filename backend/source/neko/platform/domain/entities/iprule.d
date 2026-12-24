@@ -19,6 +19,7 @@ import std.datetime.systime : SysTime;
 import std.string : strip;
 import neko.platform.domain.exceptions;
 import neko.platform.domain.types;
+import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 @safe:
 
@@ -44,7 +45,7 @@ enum RequestArea {
   api,
 }
 
-alias IpRuleId = Id!"iprule";
+alias IpRuleId = StringId!"Iprule";
 
 struct IpRule {
   IpRuleId id;
@@ -113,7 +114,7 @@ bool isAllowlisted(const(IpRule)[] rules, const IpAddress client) pure nothrow {
 unittest {
   IpRule rule(string net, IpAction action, NetworkScope s, string id = "r") {
     IpRule r;
-    r.id = IpRuleId(id);
+    r.id = IpRuleId.fromValue(id);
     r.network = IpNetwork(net);
     r.action = action;
     r.scope_ = s;

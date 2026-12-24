@@ -1,0 +1,21 @@
+{
+  "apiVersion": "architecture.neko/v1alpha1",
+  "kind": "Component",
+  "metadata": {
+    "name": "example-catalog",
+    "version": "0.1.0",
+    "owner": "example-team"
+  },
+  "spec": {
+    "responsibility": "Maintain synthetic catalog records",
+    "type": "business-application",
+    "deploymentModes": [
+      "standalone"
+    ],
+    "targetProfiles": [
+      "core"
+    ],
+    "interfaces": [],
+    "dependencies": []
+  }
+}

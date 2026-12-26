@@ -5,10 +5,6 @@
 *****************************************************************************************************************/
 module neko.platform.domain.types.id;
 
-import std.algorithm : all, canFind, startsWith;
-import std.ascii : isAlphaNum;
-import std.string : strip;
-import neko.platform.domain.exceptions;
 import uim.foundation.core.datatypes.identifiers.typed : StringId;
 
 @safe:
@@ -54,15 +50,18 @@ alias FileId = StringId!"File";
 unittest {
   static assert(!is(ServiceId == TransferId));
   static assert(!__traits(compiles, { ServiceId s; TransferId t; s = t; }));
-  assert(ServiceId.init.isEmpty);
-  assert(ServiceId.init.value == "");
+  import std.exception : assertThrown;
+  assert(!ServiceId.init.isAssigned);
+  assertThrown(ServiceId.init.value());
   auto sid = ServiceId("000123");
   assert(sid.value == "000123" && sid.toString == "000123");
   assert(sid == ServiceId("000123"));
   sid.value = "service-456";
-  assert(!sid.isEmpty && sid.value == "service-456");
-  sid.value = "";
-  assert(sid.isEmpty && sid == ServiceId.init);
+  assert(sid.isAssigned && sid.value == "service-456");
+  assertThrown(sid.value(""));
+  assert(sid.isAssigned && sid.value == "service-456");
+  sid = ServiceId.init;
+  assert(!sid.isAssigned && sid == ServiceId.init);
   assert(TransferId("transfer-456").value == "transfer-456");
   assert(AccountId("admin").value == "admin");
   assert(FileId("file-1").value == "file-1");
@@ -72,9 +71,9 @@ unittest {
 unittest {
   ServiceId sid;
   sid = "service-123";
-  assert(!sid.isNull());
+  assert(sid.isAssigned);
 
   TransferId tid;
   tid = "transfer-456";
-  assert(!tid.isNull());
+  assert(tid.isAssigned);
 }

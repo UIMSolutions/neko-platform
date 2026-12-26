@@ -61,7 +61,10 @@ TransferPackage fromDocument(string text) {
     throw new ValidationException("Unsupported transfer format '" ~ field("format") ~ "'");
 
   TransferPackage pkg;
-  pkg.id = TransferId.fromValue(field("id"));
+  auto id = field("id");
+  if (id.length == 0)
+    throw new ValidationException("Transfer document has an empty id");
+  pkg.id = TransferId.fromValue(id);
   pkg.name = field("name");
   if (!tryParseSecurityDomain(field("sourceDomain"), pkg.sourceDomain))
     throw new ValidationException("Unknown source domain '" ~ field("sourceDomain") ~ "'");
@@ -77,8 +80,6 @@ TransferPackage fromDocument(string text) {
   }
   pkg.payload = field("payload");
   pkg.checksum = field("checksum");
-  if (pkg.id.isNull)
-    throw new ValidationException("Transfer document has an empty id");
   pkg.direction = TransferDirection.inbound;
   return pkg;
 }
@@ -102,4 +103,12 @@ unittest {
   catch (ValidationException)
     invalid = true;
   assert(invalid);
+
+  import std.exception : assertThrown;
+  auto emptyId = toDocument(pkg);
+  emptyId["id"] = "";
+  assertThrown!ValidationException(fromDocument(emptyId.toString));
+  auto leadingZeros = toDocument(pkg);
+  leadingZeros["id"] = "000123";
+  assert(fromDocument(leadingZeros.toString).id.value == "000123");
 }

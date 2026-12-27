@@ -1,0 +1,151 @@
+name: UIM Foundation 0.3.0 RC downstream chain
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/uim-foundation-030-rc-chain.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/uim-foundation-030-rc-chain.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rc-chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      FOUNDATION_RC: "0.3.0-rc.1"
+      FOUNDATION_SHA: "a79cbcc7009a457fb67e054993523a1e94131712"
+      FRAMEWORK_SHA: "526d8a14c40c860feb2da32db0d12e5b6d89408e"
+      DOMAINS_SHA: "faf5bd2c2eafd9583c077e02a6b1c16d11a642f1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: platform
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: UIMSolutions/uim-framework
+          ref: "526d8a14c40c860feb2da32db0d12e5b6d89408e"
+          path: framework
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: UIMSolutions/uim-domains
+          ref: "faf5bd2c2eafd9583c077e02a6b1c16d11a642f1"
+          path: domains
+          persist-credentials: false
+      - uses: dlang-community/setup-dlang@4c99aa991ce7d19dd3064de0a4f2f6b2f152e2d7
+        with:
+          compiler: ldc-latest
+      - name: Verify immutable candidates and isolate DUB
+        shell: bash
+        run: |
+          set -eu
+          test "$(git -C framework rev-parse HEAD)" = "$FRAMEWORK_SHA"
+          test "$(git -C domains rev-parse HEAD)" = "$DOMAINS_SHA"
+          ref="refs/tags/v$FOUNDATION_RC"
+          refs=$(git ls-remote https://github.com/UIMSolutions/uim-foundation.git "$ref" "$ref^{}")
+          actual=$(printf '%s\n' "$refs" | awk -v ref="$ref" '$2 == ref {raw=$1} $2 == ref "^{}" {peeled=$1} END {print (peeled ? peeled : raw)}')
+          test "$actual" = "$FOUNDATION_SHA"
+          curl -fsSL --retry 2 --max-time 60 https://code.dlang.org/api/packages/uim-foundation/info > "$RUNNER_TEMP/registry.json"
+          python3 - "$RUNNER_TEMP/registry.json" <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          matches = [p for p in json.loads(Path(sys.argv[1]).read_text())["versions"] if p["version"] == os.environ["FOUNDATION_RC"]]
+          assert len(matches) == 1 and matches[0]["commitID"] == os.environ["FOUNDATION_SHA"]
+          PY
+          work=$(mktemp -d "$RUNNER_TEMP/platform-rc-dub.XXXXXX")
+          echo "DUB_HOME=$work" >> "$GITHUB_ENV"
+      - name: Substitute candidate dependencies only in disposable checkouts
+        shell: bash
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          rc = os.environ["FOUNDATION_RC"]
+          def replace(path, changes):
+              p = Path(path)
+              s = p.read_text()
+              for old, new in changes:
+                  assert s.splitlines().count(old) == 1, (path, old)
+                  s = "\n".join(new if line == old else line for line in s.splitlines()) + "\n"
+              p.write_text(s)
+          def foundation(name="uim-foundation"):
+              return (f'dependency "{name}" version="==0.2.0"', f'dependency "{name}" version="=={rc}"')
+          def framework(name, rel):
+              return (f'dependency "{name}" version="==26.12.3"', f'dependency "{name}" path="{rel}"')
+          replace("framework/core/dub.sdl", [foundation()])
+          replace("domains/dub.sdl", [foundation(), framework("uim-framework:oop", "../framework")])
+          replace("domains/packages/domain/dub.sdl", [foundation(), framework("uim-framework:oop", "../../../framework")])
+          replace("domains/packages/bim/dub.sdl", [foundation("uim-foundation:core"), foundation("uim-foundation:types")])
+          replace("platform/dub.sdl", [foundation(), framework("uim-framework", "../framework"),
+                  ('dependency "uim-domains:management" repository="git+https://github.com/UIMSolutions/uim-domains.git" version="53b001af49aa73cf5d3206c285c47937ad03ee05"',
+                   'dependency "uim-domains:management" path="../domains"')])
+          for root in ("framework", "domains", "platform"):
+              tracked = subprocess.check_output(["git", "-C", root, "ls-files", "-z"]).decode().split("\0")
+              for relative in tracked:
+                  if Path(relative).name != "dub.selections.json":
+                      continue
+                  p = Path(root, relative)
+                  data = json.loads(p.read_text())
+                  before = data["versions"]
+                  after = {k: v for k, v in before.items() if not any(k == f or k.startswith(f + ":") for f in ("uim-foundation", "uim-framework", "uim-domains"))}
+                  if after != before:
+                      data["versions"] = after
+                      p.write_text(json.dumps(data, indent=2) + "\n")
+          PY
+      - name: Check candidate graph provenance and build Domains
+        shell: bash
+        run: |
+          set -eu
+          cat > "$RUNNER_TEMP/check-rc-chain.py" <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          packages = json.loads(Path(sys.argv[1]).read_text())["packages"]
+          workspace = Path(os.environ["GITHUB_WORKSPACE"]).resolve()
+          for family, required in (("uim-foundation", "uim-foundation:core"),
+                                   ("uim-framework", "uim-framework:oop"),
+                                   ("uim-domains", "uim-domains:management")):
+              entries = [p for p in packages if p["name"] == family or p["name"].startswith(family + ":")]
+              names = {p["name"] for p in entries}
+              # The BIM-only graph does not require the Framework or management package.
+              if sys.argv[2] == "bim" and family != "uim-foundation":
+                  if not entries:
+                      continue
+                  required = None
+              if required:
+                  assert required in names, (family, names)
+              assert len(entries) == len(names), (family, names)
+              if family == "uim-foundation":
+                  assert all(p["version"] in (os.environ["FOUNDATION_RC"], "v" + os.environ["FOUNDATION_RC"]) for p in entries)
+              else:
+                  root = workspace / ("framework" if family == "uim-framework" else "domains")
+                  assert all(Path(p["path"]).resolve().is_relative_to(root) for p in entries), (family, entries)
+          PY
+          cd domains
+          dub describe --compiler="$DC" > "$RUNNER_TEMP/domains-rc.json"
+          python3 "$RUNNER_TEMP/check-rc-chain.py" "$RUNNER_TEMP/domains-rc.json" aggregate
+          dub build --compiler="$DC"
+          dub test --compiler="$DC"
+          dub describe :management --compiler="$DC" > "$RUNNER_TEMP/management-rc.json"
+          python3 "$RUNNER_TEMP/check-rc-chain.py" "$RUNNER_TEMP/management-rc.json" management
+          dub test :management --compiler="$DC"
+          dub describe :bim --compiler="$DC" > "$RUNNER_TEMP/bim-rc.json"
+          python3 "$RUNNER_TEMP/check-rc-chain.py" "$RUNNER_TEMP/bim-rc.json" bim
+          dub test :bim --compiler="$DC"
+      - name: Build and test all Platform security configurations
+        working-directory: platform
+        shell: bash
+        run: |
+          set -eu
+          for config in open restricted confidential secret; do
+            dub describe --compiler="$DC" --config="$config" > "$RUNNER_TEMP/platform-rc-$config.json"
+            python3 "$RUNNER_TEMP/check-rc-chain.py" "$RUNNER_TEMP/platform-rc-$config.json" platform
+            dub build --compiler="$DC" --config="$config"
+            dub test --compiler="$DC" --config="$config"
+          done
+          printf 'Test-only candidate chain: Foundation %s; Framework %s; Domains %s\n' "$FOUNDATION_RC" "$FRAMEWORK_SHA" "$DOMAINS_SHA" >> "$GITHUB_STEP_SUMMARY"

@@ -54,6 +54,7 @@ dub build --config=open            # → build/platform-open
 | `/rest/v1/…` | REST API |
 | `/odata/v4/platform/$metadata` | OData v4 service for Fiori |
 | `/health`, `/api/v1/info` | liveness, effective configuration |
+| `/health/live`, `/health/ready` | [JSON probes](docs/architecture/vibe-platform.md) under existing admin network rules. Set `READINESS=false` at startup for HTTP 503 on readiness only. |
 | `/metrics` | Prometheus metrics (local scrapers, or `Authorization: Bearer <metricsToken>`) |
 
 **Sign-in.** Each domain has its own web user accounts (stored with its data).

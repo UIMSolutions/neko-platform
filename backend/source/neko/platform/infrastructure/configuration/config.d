@@ -30,7 +30,19 @@ import neko.platform.domain.enumerations;
 
 enum vcapServiceName = "neko-platform-config";
 
+private bool readinessEnabled(string value) {
+  return ["true", "1", "yes", "on"].canFind(value.toLower);
+}
+
+unittest {
+  foreach (value; ["1", "TrUe", "YES", "on"])
+    assert(readinessEnabled(value));
+  foreach (value; ["", "false", "0", "no", "off", "unknown", " true"])
+    assert(!readinessEnabled(value));
+}
+
 struct PlatformConfig {
+  bool readiness = true;
   string serviceName = "Neko Platform";
   /// "development" | "production" — informational, shown in the cockpit.
   string environment = "development";
@@ -320,6 +332,9 @@ PlatformConfig loadConfig(SecurityDomain domain) {
     catch (Exception e)
       logWarn("config: ignoring %s: %s", file, e.msg);
   }
+
+  // Process-level traffic switch, independent of tenant configuration.
+  config.readiness = readinessEnabled((() @trusted => environment.get("READINESS", "true"))());
 
   // 3. environment variables
   auto env = Json.emptyObject;

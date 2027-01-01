@@ -156,7 +156,30 @@ class SecurityMiddleware {
   }
 }
 
-/// GET /health (plain text, for load balancers) and GET /api/v1/info.
+private struct ProbeResponse {
+  int code;
+  string body;
+}
+
+private ProbeResponse readinessResponse(bool ready) {
+  return ready
+    ? ProbeResponse(200, `{"check":"readiness","status":"UP","ready":true}`)
+    : ProbeResponse(503, `{"check":"readiness","status":"DOWN","ready":false}`);
+}
+
+unittest {
+  import std.json : parseJSON;
+  foreach (ready; [false, true]) {
+    auto response = readinessResponse(ready);
+    assert(response.code == (ready ? 200 : 503));
+    auto body = parseJSON(response.body);
+    assert(body["check"].str == "readiness");
+    assert(body["status"].str == (ready ? "UP" : "DOWN"));
+    assert(body["ready"].type == (ready ? JSONType.true_ : JSONType.false_));
+  }
+}
+
+/// Keep the original text probe alongside the JSON probes.
 class Health_Controller {
   private PlatformConfig config;
   private SecurityDomain domain;
@@ -168,11 +191,24 @@ class Health_Controller {
 
   void registerRoutes(URLRouter router) {
     router.get("/health", &health);
+    router.get("/health/live", &live);
+    router.get("/health/ready", &ready);
     router.get("/api/v1/info", &info);
   }
 
   void health(HTTPServerRequest req, HTTPServerResponse res) {
     res.writeBody("ok " ~ domain.label, "text/plain; charset=utf-8");
+  }
+
+  void live(HTTPServerRequest req, HTTPServerResponse res) {
+    res.headers["Cache-Control"] = "no-store";
+    res.writeBody(`{"check":"liveness","status":"UP"}`, 200, "application/json");
+  }
+
+  void ready(HTTPServerRequest req, HTTPServerResponse res) {
+    auto response = readinessResponse(config.readiness);
+    res.headers["Cache-Control"] = "no-store";
+    res.writeBody(response.body, response.code, "application/json");
   }
 
   void info(HTTPServerRequest req, HTTPServerResponse res) {

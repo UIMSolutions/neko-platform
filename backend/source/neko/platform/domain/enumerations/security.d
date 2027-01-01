@@ -57,22 +57,22 @@ bool tryParseSecurityDomain(string text, out SecurityDomain domain) pure {
 
 /// A domain can export if a higher domain exists to receive the data.
 bool canExport(SecurityDomain domain) pure nothrow {
-  return domain != SecurityDomain.max;
+  return domain < SecurityDomain.max;
 }
 
-/// All domains strictly below `domain` (valid import sources).
+/// Only defined, strictly higher destinations.
 bool canExportTo(SecurityDomain domain, SecurityDomain target) pure nothrow {
-  return domain < target;
+  return target <= SecurityDomain.max && domain < target;
 }
 
 /// A domain can import if a lower domain exists that may send data.
 bool canImport(SecurityDomain domain) pure nothrow {
-  return domain != SecurityDomain.min;
+  return domain > SecurityDomain.min && domain <= SecurityDomain.max;
 }
 
 /// All domains strictly below `domain` (valid import sources).
 bool canImportFrom(SecurityDomain domain, SecurityDomain source) pure nothrow {
-  return domain > source;
+  return source.canExportTo(domain);
 }
 
 /// All domains strictly above `domain` (valid export targets).

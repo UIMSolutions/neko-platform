@@ -63,6 +63,7 @@ struct PageContext {
   /// Set by a page: the user administers the subaccount shown (global
   /// account or subaccount administrator).
   bool mayAdministerNode;
+  bool workspaceOnly;
 
   /// For hx-headers on <body>: every htmx request carries the CSRF token.
   string htmxHeaders() const {
@@ -83,6 +84,7 @@ struct PageContext {
 
   /// The navigation entries this user may open.
   immutable(NavItem)[] menu() const pure nothrow {
+    if (workspaceOnly) return null;
     immutable(NavItem)[] items;
     foreach (ref item; navigation)
       if (can(item.right) && (!item.operatorOnly || globalAccount.length == 0))
@@ -92,6 +94,7 @@ struct PageContext {
 
   /// Where to go after sign-in: the first page the user may open.
   string home() const pure nothrow {
+    if (workspaceOnly && isLandscapeRead) return "/landscape/workspace";
     auto items = menu;
     return items.length ? items[0].href : "/account";
   }
@@ -134,6 +137,7 @@ class WebGuard {
   private string serviceName;
   private string domain;
   private string accountKey;
+  bool workspaceOnly;
   /// Rights a user holds besides those of the roles: from the account model
   /// (global account and subaccount administrators). May be null.
   string[] delegate(string userName) @safe grants;
@@ -177,6 +181,7 @@ class WebGuard {
         if (!user.can(r))
           user.rights ~= r;
     page = PageContext(serviceName, domain, "", "", user, session.csrf, accountKey);
+    page.workspaceOnly = workspaceOnly;
     return true;
   }
 

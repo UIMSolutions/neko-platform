@@ -59,7 +59,9 @@ final class AccountApp {
 }
 
 /// Shared by all global accounts: the instance-level parts.
+enum ServerMode { monolith, modular, workspace }
 struct InstanceParts {
+  ServerMode mode;
   PlatformInstance instance;
   RequestMetrics metrics;
   LogBuffer logBuffer;
@@ -77,6 +79,15 @@ int serve(PlatformInstance instance) {
   // Logging and monitoring: the recent log for /monitoring, daily log files,
   // request metrics (and the access log) for every request.
   InstanceParts parts;
+  import std.process : environment;
+  switch (environment.get("NEKO_SERVER_MODE", "monolith")) {
+    case "monolith": parts.mode = ServerMode.monolith; break;
+    case "modular": parts.mode = ServerMode.modular; break;
+    case "workspace": parts.mode = ServerMode.workspace; break;
+    default:
+      logError("Invalid NEKO_SERVER_MODE (monolith, modular, workspace)");
+      return 2;
+  }
   parts.instance = instance;
   auto level = parseLogLevel(config.logLevel);
   parts.logBuffer = new LogBuffer(500, level);
@@ -174,7 +185,7 @@ int serve(PlatformInstance instance) {
     parts.socket.start(handler, errorPages, config.maxRequestBytes);
     scope (exit)
       parts.socket.stop();
-    logEndpoints(config, frontend);
+    logEndpoints(config, frontend, parts.mode);
     return runApplication();
   }
 
@@ -186,7 +197,7 @@ int serve(PlatformInstance instance) {
   auto listener = listenHTTP(settings, handler);
   scope (exit)
     listener.stopListening();
-  logEndpoints(config, frontend);
+  logEndpoints(config, frontend, parts.mode);
   return runApplication();
 }
 
@@ -211,9 +222,11 @@ AccountApp buildAccountApp(ref InstanceParts parts, PlatformContainer c) @safe {
       selfDomain.label, parts.traffic, parts.bans)).handle);
   if (parts.socket !is null)
     parts.socket.registerRoutes(router);
-  router.registerPlatformRestApi(c.services, c.health, c.transfers, c.overview, config.restPath);
-  new PlatformODataController(c.services, c.health, c.transfers, c.overview, config.odataPath)
-    .registerRoutes(router);
+  if (parts.mode == ServerMode.monolith) {
+    router.registerPlatformRestApi(c.services, c.health, c.transfers, c.overview, config.restPath);
+    new PlatformODataController(c.services, c.health, c.transfers, c.overview, config.odataPath)
+      .registerRoutes(router);
+  }
 
   // "/" (to the pages), public files at /media/* and the server-rendered
   // pages with sign-in: vibe.d web interfaces with access
@@ -228,6 +241,18 @@ AccountApp buildAccountApp(ref InstanceParts parts, PlatformContainer c) @safe {
   app.guard = guard;
   WebPages pages;
   pages.auth = new AuthWeb(guard, c.authentication, c.users, c.roles, new LoginThrottle(c.clock));
+  import neko.platform.presentation.web.workspace : WorkspaceWeb;
+  import vibe.web.web : registerWebInterface;
+  router.registerWebInterface(new WorkspaceWeb(guard, c.landscape));
+  if (parts.mode == ServerMode.workspace) {
+    guard.workspaceOnly = true;
+    new AssetsController().registerRoutes(router);
+    router.registerWebInterface(pages.auth);
+    router.get("/", delegate (HTTPServerRequest req, HTTPServerResponse res) @safe {
+      res.redirect("/landscape/workspace");
+    });
+    return app;
+  }
   pages.status = new StatusWeb(guard, c.overview, c.services, c.events);
   pages.monitoring = new MonitoringWeb(guard, parts.metrics, parts.logBuffer, c.events, c.files, parts.logDir,
     config.accessLog);
@@ -247,7 +272,8 @@ AccountApp buildAccountApp(ref InstanceParts parts, PlatformContainer c) @safe {
   router.registerWebPages(pages);
 
   // The Fiori app (/index.html, …): static catch-all, registered last.
-  new FrontendController(config.frontendDir).registerRoutes(router);
+  if (parts.mode == ServerMode.monolith)
+    new FrontendController(config.frontendDir).registerRoutes(router);
 
   app.worker = new HealthCheckWorker(c.health, config.healthCheckIntervalSeconds);
   app.worker.start();
@@ -292,7 +318,11 @@ void bootstrapAdministrator(PlatformContainer c) @safe {
       result.userName, c.account.key);
 }
 
-void logEndpoints(PlatformConfig config, FrontendController frontend) {
+void logEndpoints(PlatformConfig config, FrontendController frontend, ServerMode mode) {
+  if (mode != ServerMode.monolith) {
+    logInfo("Server mode %s, /login, /landscape/workspace, /health", mode);
+    return;
+  }
   logInfo("  REST   %s{overview,services,transfers}", config.restPath);
   logInfo("  OData  %s/$metadata", config.odataPath);
   logInfo("  Home   / (to /login or /start), /media/<subaccount>/<id> (public files)");

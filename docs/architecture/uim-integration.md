@@ -1,20 +1,20 @@
 # UIM integration baseline
 
-Status: dependency alignment merged in #14; the Domains provisioning pilot is a candidate.
+Status: dependency alignment merged in #14; this upgrade uses stable UIM releases and the tested Domains main commit. The provisioning pilot remains non-production.
 
 ## Observed baseline
 
 The previous tested main used Git revisions `d7c273ca8a88388d20f68ac801f1a4589ed067bb`
 (Framework) and `120210eac4acaf162152d300e982592b88e109b3` (Foundation).
 Neko already has a Foundation-backed compatibility adapter for text identifiers.
-The candidate aligns with the released pair used by uim-domains:
+The dependency upgrade aligns with the released pair used by uim-domains:
 
-- uim-foundation 0.2.0 (exact version)
-- uim-framework 26.12.3 (exact version; itself requires Foundation 0.2.0)
+- uim-foundation 0.3.0 (exact version)
+- uim-framework 26.12.4 (exact version; itself requires Foundation 0.3.0)
 - vibe.d 0.10.7 remains the locked baseline
 
 The shared transitive versions are aligned with the successfully tested Domains
-lock; unrelated Neko lock entries are preserved. The pilot adds only the Domains management subpackage at the tested commit `53b001af49aa73cf5d3206c285c47937ad03ee05`. Existing runtime endpoints and persistence are unchanged.
+lock; unrelated Neko lock entries are preserved. The pilot adds only the Domains management subpackage at the tested commit `54c0820458af3b2b9d95980c40011fe8085cf824`. Existing runtime endpoints and persistence are unchanged.
 
 ## Dependency direction
 Neko -> UIM Framework -> UIM Foundation. The planned integration adds a selected UIM Domains subpackage at the application boundary.
@@ -47,8 +47,8 @@ No implicit mapping of the local default tenant or transparent directory
 hierarchies is introduced. Issue #15 tracks the authoritative mapping,
 snapshot persistence and migration work.
 
-All six workflows on the exact candidate and preceding main must pass before
-merging. The external package resolution and lockfile gate are mandatory.
+All applicable workflows on the exact candidate and preceding main must pass before
+merging. The external package resolution, stable registry provenance and lockfile gates are mandatory. The downstream chain runs Domains aggregate, management and BIM tests and all four Platform configurations with LDC, without temporary dependency overrides.
 
 Keep the existing Neko catalogue, service assignments and rights intact:
 catalogue permissions are not provisioned service instances, and the legacy

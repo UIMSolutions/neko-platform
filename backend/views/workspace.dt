@@ -1,0 +1,50 @@
+- import neko.platform.presentation.web.workspace : workspaceLanguages;
+- import std.array : join;
+doctype html
+html(lang=labels.code)
+  head
+    include head
+    title #{labels.title} · #{page.serviceName}
+  body(data-domain=page.domain, hx-headers=page.htmxHeaders)
+    .page
+      header.navbar.domain-stripe
+        .container-xl
+          .navbar-brand
+            | #{page.serviceName}
+            span.badge.domain-badge.ms-2= page.domain
+          form(method="post", action="/logout")
+            input(type="hidden", name="_csrf", value=page.csrf)
+            button.btn(type="submit")= labels.logout
+      main.container-xl.py-4
+        .d-flex.flex-wrap.align-items-center.justify-content-between.gap-2.mb-4
+          h1.page-title= labels.title
+          form#workspace-filter.d-flex.gap-2(method="get", action="/landscape/workspace")
+            input(type="hidden", name="account", value=account)
+            input(type="hidden", name="tenant", value=tenant)
+            select.form-select(name="lang", aria-label="Language")
+              - foreach (choice; workspaceLanguages)
+                option(value=choice.code, selected=(choice.code == labels.code), lang=choice.code)= choice.name
+            button.btn.btn-primary(type="submit")= labels.refresh
+        #workspace.card(aria-live="polite")
+          .card-header
+            .card-title= page.user.label
+            .card-actions
+              button.btn(hx-get="/landscape/workspace", hx-include="#workspace-filter", hx-select="#workspace", hx-target="#workspace", hx-swap="outerHTML")= labels.refresh
+          .table-responsive
+            table.table.table-vcenter.card-table
+              thead
+                tr
+                  th= labels.account
+                  th= labels.tenant
+                  th= labels.spaces
+                  th= labels.region
+              tbody
+                - foreach (row; rows)
+                  tr
+                    td= row.account
+                    td= row.tenant
+                    td= row.spaces.join(", ")
+                    td= row.region
+                - if (!rows.length)
+                  tr
+                    td.text-center(colspan="4") —

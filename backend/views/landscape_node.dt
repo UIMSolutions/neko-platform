@@ -215,6 +215,7 @@
                   code X-Neko-Tenant: #{t.key}
               - if (administer)
                 .d-flex.gap-1
+                  a.btn.btn-sm(href="/landscape/workspace?account=" ~ n.key ~ "&tenant=" ~ t.key) Workspace
                   button.btn.btn-sm(hx-get=base ~ t.key ~ "/spaces/new", hx-target="#dialog-host", title="New space")
                     | !{icon("plus")}
                     | Space

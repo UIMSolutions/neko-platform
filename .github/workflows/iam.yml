@@ -1,0 +1,51 @@
+name: IAM integration
+on:
+  pull_request:
+    paths:
+      - 'iam/**'
+      - 'backend/source/neko/platform/domain/enumerations/**'
+      - '.github/workflows/iam.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [ldc-1.40.1, ldc-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: neko-platform
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: UIMSolutions/neko-security-foundation
+          ref: 553ce710eca03dfd5037ed09634c19b939a7ab2f
+          path: neko-security-foundation
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: UIMSolutions/neko-services
+          ref: 6eac79828695fc0243d9e733f0dc3bf2af2443a7
+          path: neko-services
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: UIMSolutions/neko-erp
+          ref: 15c6d176ada0b49a6aa131f37842a1fb611fe4a9
+          path: neko-erp
+          persist-credentials: false
+      - uses: dlang-community/setup-dlang@4c99aa991ce7d19dd3064de0a4f2f6b2f152e2d7
+        with:
+          compiler: ${{ matrix.compiler }}
+      - run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev libssl-dev
+      - name: Test IAM session and platform contracts
+        working-directory: neko-platform/iam
+        run: dub test --compiler=ldc2
+      - name: Exercise local ERP filters and protected event delivery
+        working-directory: neko-platform/iam/adapters
+        run: dub test --compiler=ldc2 --skip-registry=all
